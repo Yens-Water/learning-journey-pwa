@@ -1,0 +1,1827 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#302445">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>學習 Journey</title>
+</head>
+<body>
+<div id="sports-learning-demo">
+  <div class="journey-tools" aria-label="預覽裝置">
+    <button type="button" data-device="phone" aria-pressed="true">手機</button>
+    <button type="button" data-device="tablet" aria-pressed="false">平板</button>
+  </div>
+  <div class="folder-shell" data-layout="phone">
+    <aside class="folder-rail">
+      <button class="folder-toggle" type="button" aria-controls="folder-drawer" aria-expanded="false">資料夾</button>
+      <div class="folder-drawer" id="folder-drawer" hidden>
+        <nav class="folder-tabs" aria-label="學習資料夾"></nav>
+        <button class="folder-add" type="button">＋ 新增資料夾</button>
+        <form class="folder-form" hidden>
+          <label for="folder-name">資料夾名稱</label>
+          <input id="folder-name" name="name" required maxlength="24">
+          <button type="submit">新增</button>
+          <button type="button" data-cancel-folder>取消</button>
+          <p role="alert"></p>
+        </form>
+        <details class="folder-backup">
+          <summary>資料備份</summary>
+          <button type="button" data-export-workspace>匯出備份</button>
+          <label>匯入備份<input type="file" accept="application/json,.json" data-import-workspace></label>
+          <p role="status" data-backup-status>可轉移資料夾、影片連結、排程和筆記。裝置影片可在每日練習下載。</p>
+        </details>
+      </div>
+    </aside>
+    <main class="journey-app" id="learning-folder" data-layout="phone"></main>
+  </div>
+  <p class="sr-only" role="status"></p>
+</div>
+<style>
+body {
+  margin: 0; position: relative; overflow-x: clip; color-scheme: light; color: #252739;
+  background: #f0eee7;
+}
+body::before {
+  content: ''; position: absolute; z-index: 0; pointer-events: none; top: 22px; left: 50%;
+  width: min(810px, 100vw); height: 610px; transform: translateX(-50%) rotate(-10deg);
+  background:
+    radial-gradient(ellipse 25% 19% at 38% 55%, #f47938 3%, #ec7048ed 34%, #e8805988 70%, transparent 100%),
+    radial-gradient(ellipse 32% 25% at 48% 57%, #a42d66 12%, #ab457999 60%, transparent 100%),
+    radial-gradient(ellipse 37% 30% at 63% 50%, #393470 8%, #536c9ba8 64%, transparent 100%),
+    radial-gradient(ellipse 48% 35% at 55% 48%, #a4c5c379 12%, #b2d3ceac 59%, transparent 100%);
+  filter: blur(18px);
+}
+body::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--grain, none) 0 0 / 136px 136px repeat;
+  opacity: .68;
+}
+#sports-learning-demo {
+  --paper:#faf7ef; --ink:#252739; --sub:#514a5b; --line:#ffffffc2;
+  --tile:#fff9edbd; --mint:#e9e2f2e8; --strong:#673e5b; --inverse:#fff;
+  --glass-edge: inset 0 0 7px #ffffff40, inset 0 1px 4px #ffffff36, 0 0 6px #ffffff58;
+  --night-surface: var(--grain, none) 0 0 / 136px 136px repeat,
+    radial-gradient(ellipse at 17% 100%,#4e9db395,transparent 68%),
+    radial-gradient(ellipse at 102% 52%,#a871987d,transparent 56%),
+    linear-gradient(155deg,#1c2238,#24394b 67%,#365f70);
+  position: relative; z-index: 1;
+  padding: 16px 8px 32px; font: 15px/1.45 system-ui, sans-serif;
+}
+#sports-learning-demo .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#sports-learning-demo .journey-tools { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+#sports-learning-demo .journey-tools button { padding-inline: 16px; border-radius: 25px; }
+#sports-learning-demo .folder-shell {
+  display: grid; grid-template-columns: 31px minmax(0,1fr);
+  align-items: start; max-width: 451px; margin: auto;
+}
+#sports-learning-demo .folder-shell[data-layout="tablet"] { max-width: 931px; }
+#sports-learning-demo .folder-rail { grid-area: 1 / 1; position: sticky; top: 0; z-index: 5; padding-top: 28px; }
+#sports-learning-demo .folder-rail .folder-toggle {
+  display: grid; place-items: center; border: 1px solid var(--line); border-radius: 13px 0 0 13px;
+  padding: 8px 2px; width: 31px; min-height: 78px; background: linear-gradient(#f4e4ed,#e4def9);
+  color: #453356; writing-mode: vertical-rl; font-weight: 750; letter-spacing: .12em;
+}
+#sports-learning-demo .folder-rail .folder-toggle[aria-expanded="true"] { background: #fff; border-color: #fff; }
+#sports-learning-demo .folder-drawer {
+  --tile:#ffffff20; --ink:#29232f;
+  position: absolute; inset-inline-start: 30px; top: 28px; width: min(175px,65vw); max-height: 75vh; overflow: auto;
+  border: 1px solid var(--line); border-radius: 0 17px 17px 13px; padding: 8px;
+  color: #fff; background: #272735df; backdrop-filter: blur(18px); box-shadow: var(--glass-edge), 3px 7px 19px #4b2c4060;
+}
+#sports-learning-demo .folder-tabs, #sports-learning-demo .folder-form { display: grid; gap: 5px; }
+#sports-learning-demo .folder-tabs button {
+  display: block; width: 100%; min-height: 44px;
+  padding: 4px 8px; border: 1px solid var(--line);
+  border-radius: 12px 5px 13px 5px; background: #b9b9c83d; color: #fff;
+  font-weight: 700; overflow-wrap: anywhere;
+}
+#sports-learning-demo .folder-tabs button[aria-pressed="true"] {
+  border-color: #fff; background: #fff; color: #29232f;
+}
+#sports-learning-demo .folder-drawer input { --tile:#fff; }
+#sports-learning-demo .folder-drawer .folder-add, #sports-learning-demo .folder-form button {
+  width: 100%; margin-top: 5px;
+}
+#sports-learning-demo .folder-backup { margin-top: 10px; padding: 6px 2px; font-size: 13px; }
+#sports-learning-demo .folder-backup > * + * { display: block; margin-top: 6px; max-width: 100%; }
+#sports-learning-demo .folder-backup input { display: block; max-width: 100%; color: inherit; background: transparent; }
+#sports-learning-demo .journey-app {
+  grid-area: 1 / 2; min-width: 0; padding: 14px; color: var(--ink);
+  font: 15px/1.45 system-ui, sans-serif; box-sizing: border-box; container-type: inline-size;
+}
+#sports-learning-demo h2, #sports-learning-demo h3, #sports-learning-demo p { margin: 0; }
+#sports-learning-demo h2 { font-size: clamp(24px, 7cqi, 38px); line-height: 1.14; font-weight: 780; letter-spacing: -.025em; }
+#sports-learning-demo h3 { font-size: 16px; }
+#sports-learning-demo button, #sports-learning-demo input, #sports-learning-demo textarea, #sports-learning-demo select { font: inherit; box-sizing: border-box; }
+#sports-learning-demo button, #sports-learning-demo .source-link {
+  border: 1px solid var(--line); border-radius: 9px; color: inherit; background: var(--tile, transparent);
+  min-height: 44px; padding: 5px 9px; box-shadow: var(--glass-edge);
+}
+#sports-learning-demo .source-link { display: inline-grid; place-items: center; text-decoration: underline; }
+#sports-learning-demo .primary { background: var(--strong); color: var(--inverse); }
+#sports-learning-demo button[aria-pressed="true"] { background: var(--mint); }
+#sports-learning-demo .heading, #sports-learning-demo .week-header, #sports-learning-demo .day-item { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+#sports-learning-demo .heading { margin-bottom: 12px; }
+#sports-learning-demo .hero {
+  display: flex; align-items: end; min-height: 150px; padding: 0 3px 12px;
+}
+#sports-learning-demo .hero h2 { overflow-wrap: anywhere; text-shadow: 0 0 14px #fbf4e9bb; }
+#sports-learning-demo .hero .sub { margin-top: 5px; color: #5b4549; }
+#sports-learning-demo .sub { color: var(--sub); font-size: 13px; }
+#sports-learning-demo .goal {
+  background: radial-gradient(ellipse at 89% 109%,#c1c8eb9c,transparent 84%),#f0e1edb8;
+  border: 1px solid var(--line); border-radius: 21px; padding: 12px; overflow-wrap: anywhere;
+  backdrop-filter: blur(13px); box-shadow: var(--glass-edge),0 5px 13px #65567720;
+}
+#sports-learning-demo .learning-workspace {
+  --tile:#dceff429; --sub:#ebf1f5;
+  color: #fff; margin-top: 14px; border: 1px solid var(--line); border-radius: 26px;
+  background: var(--night-surface);
+  box-shadow: var(--glass-edge), inset 0 0 20px #e0ebff36, 0 10px 24px #283e532c;
+}
+#sports-learning-demo .map { padding: 12px 12px 10px; }
+#sports-learning-demo .graph { position: relative; }
+#sports-learning-demo .graph svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#sports-learning-demo .graph path { fill: none; stroke: var(--branch,#eaf3f8); stroke-width: 1.25; stroke-linecap: round; opacity: .71; }
+#sports-learning-demo .graph .trunk-line { stroke: #eef4f8; stroke-width: 1.45; opacity: .7; }
+#sports-learning-demo .graph path.related { stroke: #d2c3e5; stroke-dasharray: 4 4; opacity: .66; }
+#sports-learning-demo .graph path.active { stroke-width: 2.5; opacity: 1; }
+#sports-learning-demo .graph path.branch-stretching { opacity: .22; }
+#sports-learning-demo .elastic-connection {
+  position: fixed; z-index: 19; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;
+}
+#sports-learning-demo .elastic-connection path {
+  fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sports-learning-demo .graph .node-settled { animation: journey-node-settle 360ms both; }
+  #sports-learning-demo .graph path.branch-settled { animation: journey-branch-settle 480ms ease-out; }
+}
+@keyframes journey-node-settle {
+  0% { scale: .92; }
+  42% { scale: 1.07; }
+  72% { scale: .99; }
+  100% { scale: 1; }
+}
+@keyframes journey-branch-settle {
+  0% { stroke-width: 3.4; opacity: 1; }
+  100% { stroke-width: 1.25; opacity: .71; }
+}
+#sports-learning-demo .node {
+  position: absolute; left: var(--x); top: var(--y); transform: translate(-50%,-50%);
+  display: grid; place-items: center; padding: 4px; border-radius: 32px;
+  text-align: center; line-height: 1.15; box-sizing: border-box;
+}
+#sports-learning-demo .graph .graph-root {
+  display: block; max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 72px; min-height: 52px; padding: 16px 24px 16px 11px; background: #fffcf8; color: #262939; font-weight: 800;
+  box-shadow: 0 0 13px #f9f7ff67;
+}
+#sports-learning-demo .graph-root::after {
+  content: '+'; position: absolute; inset-inline-end: 5px; inset-block-start: 6px;
+  width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%;
+  background: #e3dff0; color: #292437; font: 700 13px/1 system-ui, sans-serif;
+}
+#sports-learning-demo .graph-topic {
+  width: 58px; height: 58px; font-weight: 700; border-radius: 50%; color: #fffaf6;
+  background: radial-gradient(ellipse at 37% 81%,color-mix(in srgb,var(--branch) 42%,transparent),transparent 76%),
+    color-mix(in srgb,var(--branch) 9%,#243244bc);
+  border: 1px solid var(--line);
+  box-shadow: var(--glass-edge);
+}
+#sports-learning-demo .graph-topic > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+#sports-learning-demo .graph [data-tone="0"] { --branch: #ffc299; }
+#sports-learning-demo .graph [data-tone="1"] { --branch: #acbdf8; }
+#sports-learning-demo .graph [data-tone="2"] { --branch: #a1d8c9; }
+#sports-learning-demo .graph [data-tone="3"] { --branch: #d5b6f2; }
+#sports-learning-demo .graph [data-tone="4"] { --branch: #ebaac8; }
+#sports-learning-demo .graph [data-tone="5"] { --branch: #eed38c; }
+#sports-learning-demo .graph .graph-card {
+  width: min(25%,132px); min-height: 52px; gap: 0; padding: 4px;
+  touch-action: none; overflow-wrap: anywhere; user-select: none; border-radius: 14px; font-weight: 650;
+  color: #fffaf8; border: 1px solid var(--line);
+  background: radial-gradient(ellipse at 81% 100%,color-mix(in srgb,var(--branch) 31%,transparent),transparent 86%),#354358b8;
+  box-shadow: var(--glass-edge);
+}
+#sports-learning-demo .graph-card span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#sports-learning-demo .graph .graph-card[aria-pressed="true"] { background: var(--branch); color: #231f35; }
+#sports-learning-demo .mini-card {
+  padding: 0; width: min(25%,132px); border-radius: 13px;
+  color: #fffaf8; background: color-mix(in srgb,var(--branch) 20%,#283747);
+  border: 1px solid var(--line); box-shadow: var(--glass-edge); overflow: hidden;
+}
+#sports-learning-demo .mini-card:has([aria-pressed="true"]) { box-shadow: var(--glass-edge), 0 0 0 1px #fff; }
+#sports-learning-demo .mini-video { position: relative; width: 100%; min-width: 0; border-bottom: 1px solid var(--line); }
+#sports-learning-demo .mini-preview { align-self: start; width: 100%; height: 64px; position: relative; overflow: hidden; container-type: inline-size; }
+#sports-learning-demo .mini-preview .mini-label {
+  display: grid; place-items: center; height: 100%; padding-inline: 2px;
+  background: var(--mint); color: var(--ink); font-size: 11px; overflow-wrap: anywhere;
+}
+#sports-learning-demo .mini-preview .mini-frame {
+  position: absolute; left: 50%; top: 0; width: 350px; transform: translateX(-50%) scale(.23);
+  transform-origin: top center; pointer-events: none;
+}
+#sports-learning-demo .mini-preview iframe { width: 100% !important; min-width: 0 !important; margin: 0 !important; }
+#sports-learning-demo .mini-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@container (max-width: 80px) {
+  #sports-learning-demo .mini-preview .mini-frame { transform: translateX(-50%) scale(.16); }
+}
+#sports-learning-demo .graph .mini-hit {
+  position: absolute; inset: 0; width: 100%; height: 64px; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; touch-action: none; cursor: grab;
+}
+#sports-learning-demo .graph .mini-hit:focus-visible { outline-offset: -3px; }
+#sports-learning-demo .mini-number {
+  position: absolute; inset-block-end: 5px; inset-inline-start: 4px;
+  padding: 1px 4px; border-radius: 6px; background: #1e2135e6; color: #fff; font-size: 10px;
+}
+#sports-learning-demo .mini-grip {
+  position: absolute; inset-block-start: 4px; inset-inline-end: 4px;
+  padding: 0 3px; border-radius: 5px; background: #222535de; color: #fff; font-size: 11px;
+}
+#sports-learning-demo .graph .mini-hit::after {
+  content: '▶'; position: absolute; inset-inline-end: 4px; bottom: 4px;
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: #272c39; color: #fff; font-size: 10px;
+}
+#sports-learning-demo .graph .mini-title {
+  display: grid; align-content: center; width: 100%; height: 54px; padding: 3px;
+  border: 0; border-radius: 0 0 12px 12px; font-size: 13px; overflow-wrap: anywhere;
+  background: transparent; box-shadow: none; touch-action: none; user-select: none;
+}
+#sports-learning-demo .graph .mini-title[aria-pressed="true"] { color: #231f35; background: var(--branch); }
+#sports-learning-demo .mini-title span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#sports-learning-demo .video-count { display: block; font-size: 11px; margin-top: 3px; }
+#sports-learning-demo .graph-hint { margin-top: 6px; }
+#sports-learning-demo .node-videos {
+  --tile:#fffaf3c7; --sub:#514a5b; color: var(--ink);
+  margin: 10px 0 4px; padding: 10px; background: var(--mint); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: var(--glass-edge);
+}
+#sports-learning-demo .saved-video-list {
+  padding: 0 10px 6px; background: #ffffff1b; border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: var(--glass-edge);
+}
+#sports-learning-demo .saved-video-list > summary { cursor: pointer; min-height: 44px; align-content: center; }
+#sports-learning-demo .node-videos .heading { margin-bottom: 4px; }
+#sports-learning-demo .video-list { flex-basis: 100%; min-width: 0; display: grid; gap: 6px; }
+#sports-learning-demo .video-list details {
+  background: var(--tile); border: 1px solid var(--line); border-radius: 9px;
+  padding-inline: 8px; box-shadow: var(--glass-edge);
+}
+#sports-learning-demo .video-list summary { min-height: 44px; align-content: center; overflow-wrap: anywhere; cursor: pointer; }
+#sports-learning-demo .video-list summary[data-video-index] { position: relative; padding-inline-end: 28px; touch-action: none; user-select: none; cursor: grab; }
+#sports-learning-demo .video-list summary[data-video-index]::after { content: '⠿'; position: absolute; inset-inline-end: 3px; color: var(--sub); }
+#sports-learning-demo .video-list summary[data-video-index]:active { cursor: grabbing; }
+#sports-learning-demo .video-preview:not(:empty) { padding-block: 6px; }
+#sports-learning-demo .youtube-embed { display: block; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; border: 0; }
+#sports-learning-demo .node-videos h3 { overflow-wrap: anywhere; }
+#sports-learning-demo .node-move { margin-block: 6px; }
+#sports-learning-demo .node-move summary { min-height: 44px; align-content: center; cursor: pointer; }
+#sports-learning-demo .node-move form { display: flex; gap: 6px; align-items: end; flex-wrap: wrap; }
+#sports-learning-demo .node-move .field { flex: 1 1 12rem; min-width: 0; }
+#sports-learning-demo .week-header h3 { text-align: center; }
+#sports-learning-demo .week-title { display: grid; justify-items: center; gap: 1px; }
+#sports-learning-demo .week-section {
+  position: sticky; bottom: 0; z-index: 4;
+  padding: 8px 12px 4px; border-top: 1px solid #ffffff62;
+  background: #263d51f0; backdrop-filter: blur(14px); box-shadow: 0 -8px 20px #19273929;
+}
+#sports-learning-demo .week-tools { padding: 0 12px 12px; }
+#sports-learning-demo .week-header > button { width: 44px; border-radius: 50%; }
+#sports-learning-demo .days {
+  display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; margin: 6px 0;
+  max-height: min(34vh, 175px); overflow: hidden auto; padding-block: 2px 5px;
+}
+#sports-learning-demo .date-column { display: grid; min-width: 0; grid-template-rows: auto 1fr; align-content: start; gap: 4px; }
+#sports-learning-demo button.day, #sports-learning-demo button.day[aria-pressed="true"] {
+  display: grid; place-items: center; width: 100%; min-width: 0; padding: 0; border: 0;
+  border-radius: 50%; background: transparent; box-shadow: none;
+}
+#sports-learning-demo .day-disc {
+  --wash:#df927a81;
+  display: grid; align-content: center; justify-items: center; width: min(100%,57px); aspect-ratio: 1;
+  gap: 1px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 50%;
+  background: radial-gradient(ellipse at 30% 95%,var(--wash),transparent 90%),#d3ebf132;
+  box-shadow: var(--glass-edge); font-size: 11px; line-height: 1.12;
+}
+#sports-learning-demo .date-column:nth-child(3n + 2) .day-disc { --wash:#be9cec82; }
+#sports-learning-demo .date-column:nth-child(3n + 3) .day-disc { --wash:#80d1e396; }
+#sports-learning-demo .date-column:nth-child(4) .day-disc { --wash:#dca9788c; }
+#sports-learning-demo .day[aria-pressed="true"] .day-disc {
+  color: #292735; background: #fffdf9; border-color: #fff;
+  box-shadow: 0 0 13px #ffeef780;
+}
+#sports-learning-demo .day .day-number { font-size: clamp(12px, 4.4cqi, 19px); font-weight: 720; }
+#sports-learning-demo .day-plans { display: grid; gap: 4px; min-width: 0; align-content: start; }
+#sports-learning-demo .day-plans:empty { display: none; }
+#sports-learning-demo .practice-chip {
+  position: relative; min-width: 0; border-radius: 9px; border: 1px solid var(--line);
+  background: radial-gradient(ellipse at 35% 100%,#9cafd16b,transparent 85%),#b4b5d137;
+  box-shadow: var(--glass-edge);
+}
+#sports-learning-demo .week-section .practice-chip button { border: 0; background: transparent; box-shadow: none; }
+#sports-learning-demo .week-section .practice-open {
+  display: grid; align-content: end; gap: 1px; width: 100%; min-height: 49px;
+  padding: 16px 3px 4px; text-align: start; border-radius: inherit; font-size: 11px;
+}
+#sports-learning-demo .practice-open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#sports-learning-demo .practice-type { color: #edf2fd; font-size: 10px; line-height: 1.1; }
+#sports-learning-demo .week-section .practice-remove {
+  position: absolute; z-index: 1; top: 0; right: 0; display: grid; place-items: center;
+  width: 23px; min-height: 22px; padding: 0; border-radius: 50%; font-size: 16px; line-height: 1;
+}
+#sports-learning-demo .week-section .practice-remove:hover { background: #fff3f4; color: #352332; }
+#sports-learning-demo .day-item:focus { outline: 1px solid var(--line); outline-offset: 2px; }
+#sports-learning-demo .calendar-settings { display: grid; gap: 5px; margin: 8px 0; }
+#sports-learning-demo .calendar-settings p { font-size: 12px; }
+#sports-learning-demo .calendar-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+#sports-learning-demo .calendar-actions button { font-size: 12px; min-height: 36px; }
+#sports-learning-demo .calendar-disclosure { background: #dbeaf62d; border: 1px solid var(--line); box-shadow: var(--glass-edge); border-radius: 12px; padding: 8px; }
+#sports-learning-demo .calendar-chips { min-width: 0; display: grid; gap: 3px; align-content: start; }
+#sports-learning-demo .calendar-chips:empty, #sports-learning-demo [data-calendar-detail]:empty { display: none; }
+#sports-learning-demo .calendar-chips button {
+  min-height: 31px; min-width: 0; padding: 2px 3px; background: #e1eaf6;
+  color: #294263; border-radius: 7px;
+  display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px;
+}
+#sports-learning-demo .calendar-day-list {
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
+  background: #e7eef8; box-shadow: var(--glass-edge);
+}
+#sports-learning-demo .calendar-day-list ul { margin: 4px 0 0; padding-inline-start: 19px; overflow-wrap: anywhere; }
+#sports-learning-demo .calendar-day-list time { font-weight: 650; }
+@container (min-width: 600px) {
+  #sports-learning-demo .week-section .practice-open { min-height: 43px; padding: 6px 25px 6px 6px; }
+  #sports-learning-demo .week-section .practice-remove { width: 27px; min-height: 27px; }
+}
+@container (max-width: 270px) {
+  #sports-learning-demo .graph-topic { width: 51px; height: 51px; }
+  #sports-learning-demo .graph .graph-card { font-size: 13px; }
+  #sports-learning-demo .days { gap: 2px; }
+  #sports-learning-demo .week-section { padding: 6px; }
+  #sports-learning-demo .day-disc { font-size: 10px; }
+}
+#sports-learning-demo .day.drop .day-disc, #sports-learning-demo .date-column.drop .day-disc { color: #292735; outline: 2px solid #fff7de; background: #ffe4b8; }
+#sports-learning-demo .graph .drop,
+#sports-learning-demo .mini-card:has(.drop) { outline: 2px solid #fffaf5; outline-offset: 2px; z-index: 1; }
+#sports-learning-demo .detail { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+#sports-learning-demo .detail > *, #sports-learning-demo form > * { margin-top: 8px; }
+#sports-learning-demo label.field { display: grid; gap: 3px; }
+#sports-learning-demo .training-clips { display: grid; gap: 8px; }
+#sports-learning-demo [data-training-records] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+#sports-learning-demo .training-clips h4,
+#sports-learning-demo .training-clips p { margin: 0; }
+#sports-learning-demo .training-clip { border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
+#sports-learning-demo .training-clip > * + * { margin-top: 8px; }
+#sports-learning-demo .training-clip input[type="file"] { max-width: 100%; }
+#sports-learning-demo .training-clip summary { cursor: pointer; }
+#sports-learning-demo .training-clip video { display: block; width: 100%; max-height: 360px; border-radius: 12px; }
+#sports-learning-demo input:not([type="checkbox"]), #sports-learning-demo textarea, #sports-learning-demo select {
+  width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 8px;
+  background: var(--tile); color: var(--ink); font-size: 16px; box-shadow: var(--glass-edge);
+}
+#sports-learning-demo textarea { resize: vertical; }
+#sports-learning-demo .day-item { flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-block: 6px; }
+#sports-learning-demo .day-item label { min-height: 44px; display: flex; gap: 5px; align-items: center; overflow-wrap: anywhere; }
+#sports-learning-demo .instagram-preview { flex-basis: 100%; min-width: 0; }
+#sports-learning-demo .instagram-preview iframe, #sports-learning-demo .instagram-preview blockquote {
+  min-width: 0 !important; max-width: 100% !important; width: 100% !important; margin-inline: 0 !important;
+}
+#sports-learning-demo .ghost { position: fixed; z-index: 20; pointer-events: none; padding: 8px 12px; border-radius: 10px; background: var(--strong); color: var(--inverse); transform: translate(-50%,12px); }
+#sports-learning-demo .review-dialog {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; color: #fff; background: var(--night-surface);
+  box-sizing: border-box;
+}
+#sports-learning-demo .review-dialog::backdrop { background: #172234; }
+#sports-learning-demo .review-page {
+  min-height: 100%; max-width: 660px; margin: auto; box-sizing: border-box;
+  padding: clamp(14px,4vw,32px); display: grid; grid-template-rows: auto 1fr auto; gap: 18px;
+  --tile:#ffffff2e; --sub:#eaf1f8;
+}
+#sports-learning-demo .review-page-header, #sports-learning-demo .review-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+#sports-learning-demo .review-card {
+  display: grid; align-content: center; gap: 14px; min-height: 46dvh;
+  padding: clamp(20px,6vw,44px); color: #282638; box-sizing: border-box; border: 1px solid var(--line);
+  border-radius: 24px; background: linear-gradient(145deg,#fff9e9,#e8d9ee);
+  box-shadow: var(--glass-edge),0 12px 26px #12223851; overflow-wrap: anywhere;
+  --tile:#fffaf6cc; --sub:#524558;
+}
+#sports-learning-demo .review-card[data-kind="note"] { background: linear-gradient(149deg,#f7e6d7,#e9e7fa); }
+#sports-learning-demo .review-card[data-kind="adjust"] { background: linear-gradient(149deg,#dcecf5,#eee1ed); }
+#sports-learning-demo .review-card h3 { font-size: clamp(24px,5vw,42px); line-height: 1.16; }
+#sports-learning-demo .review-card .review-tally { font-size: clamp(52px,14vw,100px); line-height: 1; font-weight: 750; }
+#sports-learning-demo .review-card .review-point { font-size: clamp(20px,4.5vw,31px); line-height: 1.45; white-space: pre-wrap; }
+#sports-learning-demo .review-card textarea { min-height: 130px; }
+#sports-learning-demo .review-nav button:disabled { opacity: .45; }
+#sports-learning-demo .storage-status { color: #5b4549; font-size: 13px; }
+#sports-learning-demo [hidden] { display: none; }
+</style>
+<script type="module">
+import {calendarEventsByDate, calendarScope, calendarTag, loadGoogleIdentity, readGoogleWeek} from './journey-calendar.mjs';
+import {readClip, writeClip, deleteClip} from './journey-clips.mjs';
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(error => console.warn('離線功能暫時無法啟用', error));
+}
+
+function applyFilmGrain() {
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 136;
+  const context = tile.getContext('2d');
+  if (!context) return;
+  const noise = context.createImageData(tile.width, tile.height);
+  for (let offset = 0; offset < noise.data.length; offset += 4) {
+    const level = Math.random() < 0.49 ? 0 : 255;
+    noise.data[offset] = noise.data[offset + 1] = noise.data[offset + 2] = level;
+    noise.data[offset + 3] = 3 + Math.floor(Math.random() * 26);
+  }
+  context.putImageData(noise, 0, 0);
+  document.documentElement.style.setProperty('--grain', `url("${tile.toDataURL()}")`);
+}
+
+applyFilmGrain();
+
+(() => {
+  const root = document.getElementById('sports-learning-demo');
+  const app = root.querySelector('main');
+  const folderTabs = root.querySelector('.folder-tabs');
+  const folderRail = root.querySelector('.folder-rail');
+  const folderToggle = root.querySelector('.folder-toggle');
+  const folderDrawer = root.querySelector('.folder-drawer');
+  const folderForm = root.querySelector('.folder-form');
+  const addFolderButton = root.querySelector('.folder-add');
+  const live = root.querySelector('[role=status]');
+  const days = ['一','二','三','四','五','六','日'];
+  const today = new Date();
+  const todayIndex = (today.getDay() + 6) % 7;
+  const monday = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() - todayIndex);
+  function makeFolder({name,groups}) {
+    return {
+      name,
+      categories: groups.map(([category]) => category),
+      cards: groups.flatMap(([category,...names]) => names.map(name => ({name,category}))),
+      relationships: [],
+      plans: new Map(),
+      goals: new Map(),
+      reflections: new Map(),
+      week: 0,
+      day: todayIndex
+    };
+  }
+  const volleyball = makeFolder({
+    name: '排球',
+    groups: [['暖身'], ['球技', '低手接球', '高手舉球', '進攻'], ['收操']]
+  });
+  const attack = volleyball.cards.findIndex(card => card.name === '進攻');
+  volleyball.cards.push({name:'扣球', category:'球技', parent:attack});
+  const workspaceKey = 'learning-journey.workspace.v1';
+  let workspaceValue = null;
+  let storageNotice = '';
+  let storageWritable = true;
+  const restored = restoreWorkspace();
+  const folders = restored?.folders || [volleyball];
+  let folder = folders[restored?.active] || folders[0];
+  let week = 0;
+  let day = todayIndex;
+  let selected = null;
+  let newNodeParent = 'topic';
+  let panel = 'day';
+  let reviewIndex = 0;
+  let drag = null;
+  let didDrag = false;
+  let previewTimer;
+  let addingVideo = false;
+  let pendingOpen = false;
+  let embedScript;
+  let drawerPinned = false;
+  let calendarMode = 'off';
+  let calendarOpen = false;
+  let calendarSetup = 'idle';
+  let calendarClient;
+  let googleOAuth;
+  let calendarToken = '';
+  let calendarRequest;
+  let calendarExpiry;
+  let calendarMessage = '';
+  let calendarEvents = new Map();
+  const trainingStages = {before:'訓練前', after:'訓練後'};
+  const clipVisibility = {private:'私人', unlisted:'不公開', public:'公開'};
+  let savingClip = false;
+  let clipMessage = '';
+  const playerUrls = new Set();
+  const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]);
+  const date = (index, offset = week) => new Date(monday + (offset * 7 + index) * 86400000);
+  const key = (index, offset = week) => date(index, offset).toISOString().slice(0,10);
+  const short = (index, offset = week) => key(index, offset).slice(5).replace('-', '/');
+  const get = (index, offset = week) => folder.plans.get(key(index, offset));
+  const month = () => key(day).slice(0,7);
+  function restoreWorkspace() {
+    try {
+      workspaceValue = localStorage.getItem(workspaceKey);
+      if (!workspaceValue) return null;
+      return readWorkspace(workspaceValue);
+    } catch {
+      storageWritable = false;
+      storageNotice = '目前無法讀取這個瀏覽器的儲存資料。新變更會暫存在這個分頁。';
+      return null;
+    }
+  }
+  function readWorkspace(raw) {
+    const state = JSON.parse(raw);
+    if (state.version !== 1 || !Array.isArray(state.folders) || !state.folders.length) throw new Error('Invalid workspace');
+    return {
+      active:state.active,
+      folders:state.folders.map(saved => ({
+        name:saved.name,
+        categories:saved.categories,
+        cards:saved.cards.map(card => ({...card, videos:card.videos?.map(video => videoLink(video.url)).filter(Boolean)})),
+        relationships:saved.relationships,
+        plans:new Map(saved.plans.map(([dateKey, plan]) => [dateKey, {
+          ...plan, items:plan.items.map(item => ({...item, video:item.video ? videoLink(item.video.url) : undefined}))
+        }])),
+        goals:new Map(saved.goals),
+        reflections:new Map(saved.reflections),
+        week:0,
+        day:todayIndex
+      }))
+    };
+  }
+  function workspaceSnapshot({portable = false} = {}) {
+    return JSON.stringify({
+      version:1,
+      active:folders.indexOf(folder),
+      folders:folders.map(({name,categories,cards,relationships,plans,goals,reflections}) => ({
+        name,categories,cards,relationships,
+        plans:portable ? [...plans].map(([dateKey, plan]) => [dateKey, {
+          ...plan, clips:Object.fromEntries(Object.entries(plan.clips || {}).filter(([, clip]) => clip.url))
+        }]) : [...plans],
+        goals:[...goals],reflections:[...reflections]
+      }))
+    });
+  }
+  function storageStatus(message) {
+    storageNotice = message;
+    for (const status of app.querySelectorAll('[data-storage-status], [data-review-save]')) status.textContent = message;
+  }
+  function saveWorkspace() {
+    if (!storageWritable) return false;
+    try {
+      if (localStorage.getItem(workspaceKey) !== workspaceValue) {
+        storageStatus('其他分頁有更新。請重新開啟最新版面後再編輯。');
+        return false;
+      }
+      const snapshot = workspaceSnapshot();
+      localStorage.setItem(workspaceKey, snapshot);
+      workspaceValue = snapshot;
+      storageStatus('已儲存在此瀏覽器');
+      return true;
+    } catch {
+      storageStatus('暫時無法儲存。這次的變更仍在此分頁。');
+      return false;
+    }
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === workspaceKey && event.newValue !== workspaceValue) {
+      storageStatus('其他分頁有更新。請重新開啟最新版面後再編輯。');
+    }
+  });
+  function renderCalendar() {
+    const panel = app.querySelector('[data-calendar-controls]');
+    if (!panel) return;
+    const tag = escape(calendarTag(folder.name));
+    const ready = calendarSetup === 'ready';
+    const connected = calendarMode === 'google';
+    const demo = calendarMode === 'demo';
+    const setupMessage = {
+      loading:'正在準備 Google 授權…',
+      missing:'此試用環境尚未設定 Google Calendar 連接，可先預覽範例。',
+      failed:'目前無法準備 Google 授權服務。'
+    }[calendarSetup] || '';
+    panel.innerHTML = `<div class="calendar-actions">
+      <button type="button" data-calendar-action="info" aria-expanded="${calendarOpen}">${connected ? 'Google Calendar 已連接' : '連接 Google Calendar'}</button>
+      ${demo ? '<span class="sub">範例行程</span>' : ''}
+    </div>
+    ${calendarOpen ? `<div class="calendar-disclosure">
+      <p>授權後，學習 Journey 會連到你的 Google Calendar，讀取這一週主日曆裡的行程。標題或說明含有 <strong>${tag}</strong> 的行程會出現在日期下方。連接使用唯讀權限。</p>
+      ${setupMessage && !connected ? `<p class="sub">${setupMessage}</p>` : ''}
+      <div class="calendar-actions">${connected ?
+        '<button type="button" data-calendar-action="refresh">更新行程</button><button type="button" data-calendar-action="disconnect">中斷連接</button>' :
+        `${ready ? '<button type="button" data-calendar-action="authorize">前往 Google 授權</button>' : ''}
+          ${calendarSetup === 'failed' ? '<button type="button" data-calendar-action="retry">重試連接</button>' : ''}
+          <button type="button" data-calendar-action="demo">${demo ? '關閉範例' : '預覽範例行程'}</button>`}</div>
+    </div>` : ''}
+    ${calendarMessage ? `<p class="sub" role="status">${escape(calendarMessage)}</p>` : ''}`;
+    for (const cell of app.querySelectorAll('[data-calendar-date]')) {
+      const events = calendarEvents.get(cell.dataset.calendarDate) || [];
+      cell.innerHTML = events.map(event => `<button type="button" data-calendar-action="open-day" data-calendar-day="${cell.dataset.index}"
+        title="${escape(event.time + ' ' + event.title)}">${escape(event.title)}</button>`).join('');
+    }
+    const daily = app.querySelector('[data-calendar-detail]');
+    if (!daily) return;
+    const events = calendarEvents.get(key(day)) || [];
+    daily.innerHTML = events.length ? `<div class="calendar-day-list"><h3>${demo ? 'Google Calendar 範例' : 'Google Calendar'}</h3>
+      <ul>${events.map(event => `<li><time>${escape(event.time)}</time>　${escape(event.title)}</li>`).join('')}</ul></div>` : '';
+  }
+  async function updateCalendarWeek() {
+    calendarRequest?.abort();
+    calendarEvents = new Map();
+    calendarMessage = '';
+    const dateKeys = days.map((_, index) => key(index));
+    const tag = calendarTag(folder.name);
+    if (calendarMode === 'demo') {
+      calendarEvents = calendarEventsByDate([
+        {summary:'球隊練習 #排球', start:{dateTime:dateKeys[0] + 'T19:00:00'},end:{dateTime:dateKeys[0] + 'T20:00:00'}},
+        {summary:'發球練習 #排球', start:{date:dateKeys[1]},end:{date:dateKeys[2]}},
+        {summary:'個人行程 #閱讀', start:{date:dateKeys[2]},end:{date:dateKeys[3]}}
+      ], dateKeys, tag);
+    }
+    if (calendarMode !== 'google') {
+      renderCalendar();
+      return;
+    }
+    const request = new AbortController();
+    calendarRequest = request;
+    calendarMessage = '正在讀取本週的 Google Calendar 行程…';
+    renderCalendar();
+    try {
+      const entries = await readGoogleWeek(calendarToken, dateKeys, request.signal);
+      if (request.signal.aborted) return;
+      calendarEvents = calendarEventsByDate(entries, dateKeys, tag);
+      calendarMessage = [...calendarEvents.values()].some(events => events.length) ? '' : `這一週沒有標記 ${tag} 的行程。`;
+    } catch (error) {
+      if (request.signal.aborted) return;
+      if (error.status === 401) return disconnectCalendar('Google 授權已失效，請重新連接。', false);
+      calendarMessage = '目前無法讀取 Google Calendar，可點「更新行程」重試。';
+    }
+    renderCalendar();
+  }
+  function disconnectCalendar(message = '', revoke = true) {
+    const token = calendarToken;
+    calendarMode = 'off';
+    calendarRequest?.abort();
+    clearTimeout(calendarExpiry);
+    calendarToken = '';
+    calendarEvents = new Map();
+    calendarMessage = message;
+    renderCalendar();
+    if (revoke && token) googleOAuth.revoke(token, () => {});
+  }
+  async function prepareCalendar() {
+    if (!['idle','failed'].includes(calendarSetup)) return;
+    calendarSetup = 'loading';
+    renderCalendar();
+    try {
+      const response = await fetch('./google-calendar-config.json');
+      if (!response.ok) throw new Error('Calendar configuration unavailable');
+      const {clientId} = await response.json();
+      if (clientId) {
+        googleOAuth = await loadGoogleIdentity();
+        calendarClient = googleOAuth.initTokenClient({
+          client_id: clientId,
+          scope: calendarScope,
+          include_granted_scopes: false,
+          callback: token => {
+            if (token.error || !token.access_token || !googleOAuth.hasGrantedAllScopes(token, calendarScope)) {
+              calendarMessage = 'Google Calendar 尚未授權，可再次嘗試連接。';
+              renderCalendar();
+              return;
+            }
+            calendarMode = 'google';
+            calendarToken = token.access_token;
+            clearTimeout(calendarExpiry);
+            calendarExpiry = setTimeout(() => disconnectCalendar('Google 授權已到期，請重新連接。', false), Number(token.expires_in || 3600) * 1000);
+            updateCalendarWeek();
+          },
+          error_callback: () => {
+            calendarMessage = 'Google 授權視窗已關閉或無法開啟。';
+            renderCalendar();
+          }
+        });
+      }
+      calendarSetup = clientId ? 'ready' : 'missing';
+    } catch {
+      calendarSetup = 'failed';
+    }
+    renderCalendar();
+  }
+  function calendarAction({calendarAction: action, calendarDay}) {
+    if (action === 'info') {
+      calendarOpen = !calendarOpen;
+      renderCalendar();
+      app.querySelector('[data-calendar-action=info]').focus({preventScroll:true});
+      if (calendarOpen) prepareCalendar();
+    } else if (action === 'authorize') {
+      calendarClient.requestAccessToken({prompt:'consent'});
+    } else if (action === 'demo') {
+      calendarMode = calendarMode === 'demo' ? 'off' : 'demo';
+      updateCalendarWeek();
+    } else if (action === 'disconnect') {
+      disconnectCalendar();
+    } else if (action === 'retry') {
+      prepareCalendar();
+    } else if (action === 'refresh') {
+      updateCalendarWeek();
+    } else if (action === 'open-day') {
+      selected = null;
+      addingVideo = false;
+      day = Number(calendarDay);
+      panel = 'day';
+      render();
+      app.querySelector('[data-calendar-detail]').scrollIntoView({block:'nearest'});
+    }
+  }
+  function videoLink(value) {
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || url.username || url.password) return null;
+      if (['instagram.com','www.instagram.com'].includes(url.host)) {
+        const media = url.pathname.match(/^\/(p|reel|tv)\/([\w-]{1,64})\/?$/);
+        return media ? {provider:'Instagram', url:`https://www.instagram.com/${media[1]}/${media[2]}/`} : null;
+      }
+      let id;
+      if (url.host === 'youtu.be') id = url.pathname.match(/^\/([\w-]{11})\/?$/)?.[1];
+      if (['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(url.host)) {
+        id = url.pathname === '/watch' ? url.searchParams.get('v') :
+          url.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{11})\/?$/)?.[1];
+      }
+      return id && /^[\w-]{11}$/.test(id) ? {provider:'YouTube', id, url:`https://www.youtube.com/watch?v=${id}`} : null;
+    } catch {
+      return null;
+    }
+  }
+  function loadEmbedScript() {
+    if (window.instgrm?.Embeds) return Promise.resolve();
+    if (!embedScript) {
+      embedScript = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://www.instagram.com/embed.js';
+        script.onload = resolve;
+        script.onerror = () => {
+          script.remove();
+          reject(new Error('Instagram embed script unavailable'));
+        };
+        document.head.append(script);
+      }).catch(error => {
+        embedScript = null;
+        throw error;
+      });
+    }
+    return embedScript;
+  }
+  function postEmbed(url) {
+    const embed = document.createElement('blockquote');
+    embed.className = 'instagram-media';
+    embed.dataset.instgrmPermalink = url;
+    embed.dataset.instgrmVersion = '14';
+    embed.style.minWidth = '0';
+    return embed;
+  }
+  async function showThumbnail(container) {
+    try {
+      await loadEmbedScript();
+      if (!container.isConnected) return;
+      const frame = document.createElement('div');
+      frame.className = 'mini-frame';
+      frame.append(postEmbed(container.dataset.instagramMini));
+      container.append(frame);
+      window.instgrm.Embeds.process();
+    } catch {
+      if (container.isConnected) container.querySelector('.mini-label').textContent = '預覽不可用';
+    }
+  }
+  async function showPreview(container, video) {
+    if (!container.isConnected) return;
+    container.dataset.loadedUrl = video?.url || '';
+    container.textContent = '';
+    if (!video) return;
+    const source = document.createElement('a');
+    source.className = 'source-link';
+    source.href = video.url;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    source.textContent = `在 ${video.provider} 開啟`;
+    if (video.provider === 'YouTube') {
+      const frame = document.createElement('iframe');
+      frame.className = 'youtube-embed';
+      frame.title = 'YouTube 影片播放器';
+      frame.src = `https://www.youtube-nocookie.com/embed/${video.id}`;
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      container.append(frame, source);
+      return;
+    }
+    const status = document.createElement('p');
+    status.className = 'sub';
+    status.setAttribute('role', 'status');
+    status.textContent = '正在載入 Instagram 預覽…';
+    container.append(status, source);
+    try {
+      await loadEmbedScript();
+      if (!container.isConnected || container.dataset.loadedUrl !== video.url) return;
+      container.prepend(postEmbed(video.url));
+      window.instgrm.Embeds.process();
+      status.remove();
+    } catch {
+      status.textContent = '目前無法載入預覽，可開啟 Instagram 原貼文。';
+    }
+  }
+  function learningMap() {
+    const spots = [];
+    const groupSpots = [];
+    const rootSpot = {x:50,y:97};
+    const hubSpots = [{x:18,y:59}, {x:50,y:164}, {x:82,y:59}];
+    const xPositions = [18, 50, 82];
+    const yOffsets = [17, 0, 23];
+    let bandTop = 0;
+    let bandBottom = 201;
+    folder.categories.forEach((category, group) => {
+      const column = group % 3;
+      if (group && column === 0) bandTop = bandBottom + 32;
+      const anchor = hubSpots[group] ?? {x:xPositions[column], y:bandTop + yOffsets[column]};
+      groupSpots.push(anchor);
+      let bottom = anchor.y + 37;
+      const place = (parent, depth) => {
+        folder.cards.forEach((card, id) => {
+          if (card.category !== category || card.parent !== parent) return;
+          const direction = column === 2 ? -1 : 1;
+          const height = 58 + (card.videos?.length || 0) * 65;
+          spots[id] = {
+            x: anchor.x + direction * Math.min(depth * 3, 6),
+            y: bottom + height / 2,
+            group, depth
+          };
+          bottom += height + 18;
+          place(id, depth + 1);
+        });
+      };
+      place(undefined, 0);
+      bandBottom = Math.max(bandBottom, bottom);
+    });
+    const height = Math.max(128, bandBottom - 5);
+    const position = spot => `--x:${spot.x}%;--y:${spot.y}px`;
+    const tone = group => `data-tone="${group % 6}"`;
+    const curve = (a, b, style, color = '') => {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const sway = Math.abs(dx) < 4 ? -8 : -dx * .14;
+      return `<path class="${style}" ${color} vector-effect="non-scaling-stroke"
+        d="M ${a.x} ${a.y} C ${a.x + dx * .25 + sway} ${a.y + dy * .33}, ${b.x - dx * .21 + sway} ${b.y - dy * .42}, ${b.x} ${b.y}"></path>`;
+    };
+    const hubConnection = (spot, group) => {
+      if (group < hubSpots.length) return curve(rootSpot, spot, 'trunk-line', tone(group));
+      const left = spot.x < 50;
+      const rail = left ? 4 : 96;
+      const sway = left ? 4 : -4;
+      const span = spot.y - rootSpot.y;
+      return `<path class="trunk-line" ${tone(group)} vector-effect="non-scaling-stroke"
+        d="M ${rootSpot.x} ${rootSpot.y} C ${rail} ${rootSpot.y}, ${rail} ${rootSpot.y + span * .2}, ${rail} ${rootSpot.y + span * .42}
+          S ${rail + sway} ${spot.y}, ${spot.x} ${spot.y}"></path>`;
+    };
+    const branch = (a, b, id) => {
+      const direction = b.group % 3 === 2 ? 1 : -1;
+      const rail = groupSpots[b.group].x + direction * (14 - Math.min(b.depth * 2, 5));
+      const span = b.y - a.y;
+      return `<path data-branch-child="${id}" ${tone(b.group)} vector-effect="non-scaling-stroke"
+        d="M ${a.x} ${a.y} C ${rail} ${a.y}, ${rail} ${a.y + span * .16}, ${rail} ${a.y + span * .39}
+          S ${rail - direction * 2.2} ${b.y}, ${b.x} ${b.y}"></path>`;
+    };
+    return `<div class="graph" role="group" aria-label="${escape(folder.name)}知識地圖" style="height:${height}px">
+      <svg viewBox="0 0 100 ${height}" preserveAspectRatio="none" aria-hidden="true">
+        ${groupSpots.map(hubConnection).join('')}
+        ${spots.map((spot, id) => {
+          const parent = folder.cards[id].parent;
+          return branch(parent === undefined ? groupSpots[spot.group] : spots[parent], spot, id);
+        }).join('')}
+        ${folder.relationships.map(({from,to}) => curve(spots[from], spots[to], from === selected || to === selected ? 'related active' : 'related')).join('')}
+      </svg>
+      <button type="button" class="node graph-root" data-action="add-root" aria-label="從${escape(folder.name)}新增主分類" style="${position(rootSpot)}">${escape(folder.name)}</button>
+      ${folder.categories.map((category, group) => `<button type="button" class="node graph-topic" data-action="add-group" data-group="${group}"
+        aria-label="在${escape(category)}下新增子節點" ${tone(group)} style="${position(groupSpots[group])}"><span>${escape(category)}</span></button>`).join('')}
+      ${folder.cards.map((card, id) => {
+        const count = card.videos?.length || 0;
+        const label = `<span>${escape(card.name)}</span><small class="video-count">${count} 支影片</small>`;
+        const attributes = `type="button" data-card="${id}" aria-label="${escape(card.name)}，${count} 支影片" aria-pressed="${id === selected}"`;
+        const color = tone(spots[id].group);
+        if (!count) return `<button class="node graph-card" ${attributes} ${color} style="${position(spots[id])}">${label}</button>`;
+        const thumbnails = card.videos.map((video, index) => {
+          const thumbnail = video.provider === 'Instagram' ?
+            `<div class="mini-preview" data-instagram-mini="${escape(video.url)}" inert aria-hidden="true"><span class="mini-label">Instagram</span></div>` :
+            `<div class="mini-preview" aria-hidden="true"><img src="https://i.ytimg.com/vi/${video.id}/mqdefault.jpg" alt="" loading="lazy"></div>`;
+          return `<div class="mini-video">${thumbnail}
+            <button class="mini-hit" type="button" data-video-node="${id}" data-video-index="${index}" data-open-video
+              aria-label="播放 ${escape(card.name)}的 ${videoTitle(video, index)}" title="點選預覽，或拖曳這支影片到日期">
+              <span class="mini-grip" aria-hidden="true">⠿</span>
+              ${count > 1 ? `<span class="mini-number" aria-hidden="true">${index + 1}</span>` : ''}
+            </button>
+          </div>`;
+        }).join('');
+        return `<div class="node mini-card" data-drop-card="${id}" ${color} style="${position(spots[id])}">${thumbnails}
+          <button class="mini-title" ${attributes}>${label}</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+  function selectedRelations() {
+    return folder.relationships.filter(({from,to}) => from === selected || to === selected)
+      .map(({from,to,kind}) => `${escape(folder.cards[from].name)} → ${escape(folder.cards[to].name)}（${escape(kind)}）`)
+      .join('、');
+  }
+  function ensure(index, offset = week) {
+    if (!get(index, offset)) folder.plans.set(key(index, offset), {items:[],before:'',after:''});
+    return get(index, offset);
+  }
+  function practiceTitle({id,video}) {
+    const card = folder.cards[id];
+    if (!video) return card.name;
+    const index = practiceVideoIndex(id, video);
+    return card.name + '・' + videoTitle(video, index);
+  }
+  function practiceVideoIndex(id, video) {
+    return Math.max(0, folder.cards[id].videos?.findIndex(entry => entry.url === video.url) ?? 0);
+  }
+  function practiceCard(item, index, weekday) {
+    const card = folder.cards[item.id];
+    const title = escape(practiceTitle(item));
+    const type = item.video ? '▶ 影片 ' + (practiceVideoIndex(item.id, item.video) + 1) :
+      card.videos?.length ? '▶ ' + card.videos.length + ' 支' : '練習';
+    const target = `data-plan-day="${weekday}" data-plan-index="${index}"`;
+    return `<div class="practice-chip">
+      <button type="button" class="practice-open" data-plan-action="open" ${target} title="${title}" aria-label="開啟週${days[weekday]}的${title}"><span>${escape(card.name)}</span><span class="practice-type">${type}</span></button>
+      <button type="button" class="practice-remove" data-plan-action="remove" ${target} aria-label="移除週${days[weekday]}的${title}" title="從當天排程移除">×</button>
+    </div>`;
+  }
+  function managePractice({planAction, planDay, planIndex}) {
+    const weekday = Number(planDay);
+    const index = Number(planIndex);
+    const plan = get(weekday);
+    const item = plan?.items[index];
+    if (!item) return;
+    if (planAction === 'remove') {
+      plan.items.splice(index, 1);
+      saveWorkspace();
+      render();
+      const next = app.querySelector(`[data-plan-action="remove"][data-plan-day="${weekday}"][data-plan-index="${index}"]`);
+      (next || app.querySelector(`[data-day="${weekday}"]`)).focus({preventScroll:true});
+      live.textContent = `已從週${days[weekday]}移除${practiceTitle(item)}`;
+      return;
+    }
+    selected = null;
+    addingVideo = false;
+    day = weekday;
+    panel = 'day';
+    render();
+    const itemRow = app.querySelector(`[data-day-practice="${index}"]`);
+    const preview = itemRow.querySelector('details');
+    if (preview) preview.open = true;
+    (preview?.querySelector('summary') || itemRow).focus({preventScroll:true});
+    itemRow.scrollIntoView({block:'nearest'});
+  }
+  function weekPractices() {
+    const entries = days.flatMap((_, index) => get(index)?.items || []);
+    return [...new Map(entries.map(item => [item.id + ':' + (item.video?.url || ''), item])).values()];
+  }
+  function addPractice(id, index, offset, video) {
+    const videoUrls = video ? [video.url] : (folder.cards[id].videos || []).map(entry => entry.url);
+    const practice = {id,video,videoUrls,done:false};
+    ensure(index, offset).items.push(practice);
+    saveWorkspace();
+    return practice;
+  }
+  function schedule(id, index, offset = week, video) {
+    const practice = addPractice(id, index, offset, video);
+    selected = null;
+    addingVideo = false;
+    const weekChanged = week !== offset;
+    week = offset;
+    day = index;
+    panel = 'day';
+    render();
+    if (weekChanged) updateCalendarWeek();
+    live.textContent = '已排入星期' + days[index] + '：' + practiceTitle(practice);
+    app.querySelector('[data-day="' + index + '"]').focus({preventScroll:true});
+  }
+  function detail() {
+    const plan = get(day);
+    if (panel === 'add') return `<section class="detail"><h3>${newNodeParent === 'topic' ? '新增主分類' : '新增學習節點'}</h3>
+      <form data-form="add">
+        <label class="field">節點名稱<input name="name" placeholder="${newNodeParent === 'topic' ? '例如：場地、裝備' : '例如：殺球、擊球時機'}" required maxlength="40"></label>
+        <label class="field">放在哪個主題或節點底下？
+          <select name="parent">
+            <option value="topic" ${newNodeParent === 'topic' ? 'selected' : ''}>${escape(folder.name)}（建立主分類）</option>
+            <optgroup label="主分類">${folder.categories.map((category, index) => `<option value="group:${index}" ${newNodeParent === 'group:' + index ? 'selected' : ''}>${escape(category)}</option>`).join('')}</optgroup>
+            <optgroup label="已新增的節點">${folder.cards.map((card, id) => `<option value="card:${id}" ${newNodeParent === 'card:' + id ? 'selected' : ''}>${escape(nodePath(id))}</option>`).join('')}</optgroup>
+          </select>
+        </label>
+        <label class="field">連到相關技巧（選填）<select name="related"><option value="">選擇技巧</option>${folder.cards.map((card, id) => `<option value="${id}">${escape(card.name)}</option>`).join('')}</select></label>
+        <button class="primary">加入學習地圖</button> <button type="button" data-action="day">取消</button>
+        <p class="sub" role="alert"></p>
+      </form></section>`;
+    if (panel === 'goal') return `<section class="detail"><h3>${month()} 月目標</h3>
+      <form data-form="goal">
+        <label class="field">想在哪種情況用出什麼技巧？<input name="goal" value="${escape(folder.goals.get(month()) || '')}" maxlength="120"></label>
+        <button class="primary">儲存月目標</button> <button type="button" data-action="day">取消</button>
+      </form></section>`;
+    return `<section class="detail"><h3>${short(day)}（週${days[day]}）練習</h3>
+      <div data-calendar-detail></div>
+      ${plan?.items.length ? plan.items.map((item, index) => {
+        const videos = item.video ? [item.video] : folder.cards[item.id].videos;
+        return `<div class="day-item" data-day-practice="${index}" tabindex="-1"><label><input type="checkbox" data-item="${index}" ${item.done ? 'checked' : ''}> ${escape(practiceTitle(item))}</label>
+        ${videoList(videos, {single: Boolean(item.video)})}</div>`;
+      }).join('') : '<p class="sub">今天還沒有安排練習。</p>'}
+      <label class="field">練前想做什麼？<textarea data-note="before" rows="2">${escape(plan?.before || '')}</textarea></label>
+      <label class="field">練後觀察<textarea data-note="after" rows="2">${escape(plan?.after || '')}</textarea></label>
+      <section class="training-clips" aria-label="訓練影片">
+        <h3>訓練影片</h3>
+        <div data-training-records>${trainingRecords(plan)}</div>
+        <p class="sub" role="status" data-training-status>${escape(clipMessage)}</p>
+      </section>
+    </section>`;
+  }
+  function trainingRecords(plan) {
+    return Object.entries(trainingStages).map(([stage, label]) => {
+      const clip = plan?.clips?.[stage];
+      const video = videoLink(clip?.url);
+      const canEmbed = video && clip.embeddable && ['public','unlisted'].includes(clip.visibility);
+      return `<article class="training-clip">
+        <h4>${label}</h4>
+        ${clip?.localId ? `<details><summary>播放${label}影片</summary>
+          <div data-local-player="${escape(clip.localId)}"></div></details>` : ''}
+        ${video ? `<a href="${escape(video.url)}" target="_blank" rel="noopener">在 YouTube 觀看${label}影片</a>
+          <span class="sub">${escape(clipVisibility[clip.visibility] || '')}</span>` : ''}
+        ${canEmbed ? `<details><summary>在 Journey 播放${label}影片</summary>
+          <div data-training-player="${escape(video.url)}"></div></details>` : ''}
+        <details>
+          <summary>${clip ? '更換' : '新增'}${label}影片</summary>
+          <form data-form="training-file" data-stage="${stage}">
+            <label class="field">手機影片<input type="file" name="clip" accept="video/*,.mov,.mp4" required></label>
+            <button type="submit" ${savingClip ? 'disabled' : ''}>儲存影片到此裝置</button>
+          </form>
+        </details>
+        <details><summary>貼上 YouTube 影片連結</summary>
+          <form data-form="training-link" data-stage="${stage}">
+            <label class="field">YouTube 影片網址<input type="url" name="url" required></label>
+            <button type="submit" ${savingClip ? 'disabled' : ''}>儲存${label}影片連結</button>
+            <p class="sub" role="alert"></p>
+          </form>
+        </details>
+      </article>`;
+    }).join('');
+  }
+  function reportClip(message) {
+    clipMessage = message;
+    const status = app.querySelector('[data-training-status]');
+    if (status) status.textContent = message;
+    else live.textContent = message;
+  }
+  function releasePlayer(container) {
+    const objectUrl = container.querySelector('video')?.src;
+    if (objectUrl) {
+      URL.revokeObjectURL(objectUrl);
+      playerUrls.delete(objectUrl);
+    }
+    container.replaceChildren();
+  }
+  async function showLocalClip(container) {
+    container.textContent = '正在讀取裝置上的影片…';
+    try {
+      const file = await readClip(container.dataset.localPlayer);
+      if (!container.isConnected || !container.parentElement.open) return;
+      if (!file) throw new Error('Missing training clip');
+      const objectUrl = URL.createObjectURL(file);
+      playerUrls.add(objectUrl);
+      const player = document.createElement('video');
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = 'metadata';
+      player.src = objectUrl;
+      const download = document.createElement('a');
+      download.href = objectUrl;
+      download.download = file.name || 'training-video';
+      download.textContent = '下載原始影片';
+      player.addEventListener('error', () => { download.textContent = '此裝置無法播放這個格式。下載原始影片'; }, {once:true});
+      container.replaceChildren(player, download);
+    } catch {
+      container.textContent = '這個瀏覽器找不到影片檔案，請重新選擇影片。';
+    }
+  }
+  function saveTrainingClip(stage, clip, targetFolder, targetDate) {
+    const previous = targetFolder.plans.get(targetDate);
+    const plan = {...(previous || {items:[],before:'',after:''}), clips:{...previous?.clips, [stage]:clip}};
+    targetFolder.plans.set(targetDate, plan);
+    if (!saveWorkspace()) {
+      if (previous) targetFolder.plans.set(targetDate, previous);
+      else targetFolder.plans.delete(targetDate);
+      return false;
+    }
+    const replacedId = previous?.clips?.[stage]?.localId;
+    if (replacedId) deleteClip(replacedId).catch(() => {});
+    if (folder === targetFolder && key(day) === targetDate) {
+      const records = app.querySelector('[data-training-records]');
+      if (records) {
+        for (const player of records.querySelectorAll('[data-local-player]')) releasePlayer(player);
+        records.innerHTML = trainingRecords(plan);
+        records.querySelector(`form[data-stage="${stage}"]`)?.closest('details').querySelector('summary').focus();
+      }
+    }
+    return true;
+  }
+  async function submitTrainingFile(form, values) {
+    if (savingClip) return;
+    const file = values.get('clip');
+    if (!file?.size || !/^(video\/)|\.(mp4|mov|webm|m4v)$/i.test(file.type + ' ' + file.name)) {
+      reportClip('請選擇有效的影片檔案。');
+      return;
+    }
+    const {stage} = form.dataset;
+    const targetFolder = folder;
+    const targetDate = key(day);
+    const label = trainingStages[stage];
+    const localId = crypto.randomUUID();
+    savingClip = true;
+    for (const button of app.querySelectorAll('[data-form^="training-"] button')) button.disabled = true;
+    reportClip(`正在儲存 ${targetDate} 的${label}影片…`);
+    try {
+      await writeClip(localId, file);
+      if (!saveTrainingClip(stage, {localId}, targetFolder, targetDate)) {
+        await deleteClip(localId);
+        throw new Error('Workspace write failed');
+      }
+      reportClip(`${targetDate} 的${label}影片已儲存在此裝置。`);
+    } catch {
+      reportClip('影片未能儲存。請確認瀏覽器允許儲存，並檢查裝置剩餘空間。');
+    } finally {
+      savingClip = false;
+      for (const button of app.querySelectorAll('[data-form^="training-"] button')) button.disabled = false;
+    }
+  }
+  function reviewCards() {
+    const all = days.flatMap((_, index) => get(index)?.items || []);
+    const cards = [{
+      kind:'tally', title:'本週完成的練習',
+      content:`<p class="review-tally">${all.filter(item => item.done).length} / ${all.length}</p>`
+    }];
+    for (const [index, label] of days.entries()) {
+      const after = get(index)?.after?.trim();
+      if (after) cards.push({
+        kind:'note', title:`週${label}的練後觀察`,
+        content:`<p class="review-point">${escape(after)}</p>`
+      });
+    }
+    if (all.length) cards.push({
+      kind:'repeat', title:'哪一項想再練一次？',
+      content:`<form data-form="repeat"><label class="field">下週再練
+        <select name="practice">${weekPractices().map((item, index) => `<option value="${index}">${escape(practiceTitle(item))}</option>`).join('')}</select>
+        </label><button type="submit">排到下週一</button></form>`
+    });
+    cards.push({
+      kind:'adjust', title:'下週想調整什麼？',
+      content:`<textarea data-reflection rows="5" aria-label="下週想調整什麼？" placeholder="寫下想改變的一件事">${escape(folder.reflections.get(key(0)) || '')}</textarea>
+        <p class="sub" data-review-save role="status"></p>`
+    });
+    return cards;
+  }
+  function renderReviewCard() {
+    const dialog = app.querySelector('.review-dialog');
+    const cards = reviewCards();
+    const card = cards[reviewIndex];
+    dialog.innerHTML = `<div class="review-page">
+      <header class="review-page-header"><div><h2 id="review-title">每週回顧</h2><p class="sub">${short(0)} – ${short(6)}</p></div>
+        <button type="button" data-review-close>關閉</button></header>
+      <article class="review-card" data-kind="${card.kind}" aria-labelledby="review-point-title">
+        <h3 id="review-point-title" tabindex="-1">${card.title}</h3>${card.content}
+      </article>
+      <nav class="review-nav" aria-label="回顧字卡">
+        <button type="button" data-review-step="-1" ${reviewIndex === 0 ? 'disabled' : ''}>上一張</button>
+        <span class="sub" aria-live="polite">${reviewIndex + 1} / ${cards.length}</span>
+        ${reviewIndex === cards.length - 1 ? '<button type="button" data-review-close>完成回顧</button>' :
+          '<button type="button" data-review-step="1">下一張</button>'}
+      </nav>
+    </div>`;
+  }
+  function closeReview() {
+    app.querySelector('.review-dialog')?.close();
+    panel = 'day';
+    render();
+    app.querySelector('[data-action=review]').focus({preventScroll:true});
+  }
+  function nodePath(id) {
+    const card = folder.cards[id];
+    const parent = card.parent === undefined ? card.category : nodePath(card.parent);
+    return parent + ' → ' + card.name;
+  }
+  function insideBranch(id, rootId) {
+    for (let current = id; current !== undefined; current = folder.cards[current].parent) {
+      if (current === rootId) return true;
+    }
+    return false;
+  }
+  function moveNode(id, type, index) {
+    const parent = type === 'card' ? index : undefined;
+    if (insideBranch(parent, id)) return;
+    const category = parent === undefined ? folder.categories[index] : folder.cards[parent].category;
+    const card = folder.cards[id];
+    if (card.parent === parent && card.category === category) return;
+    folder.cards.forEach((entry, entryId) => {
+      if (insideBranch(entryId, id)) entry.category = category;
+    });
+    card.parent = parent;
+    selected = id;
+    addingVideo = false;
+    saveWorkspace();
+    render();
+    live.textContent = `已移動到 ${nodePath(id)}`;
+    const moved = app.querySelector(`[data-card="${id}"]`);
+    moved.closest('.node').classList.add('node-settled');
+    app.querySelector(`[data-branch-child="${id}"]`).classList.add('branch-settled');
+    moved.focus({preventScroll:true});
+  }
+  function videoTitle(video, index) {
+    return `${video.provider} 影片 ${index + 1}`;
+  }
+  function attachVideo(id, video) {
+    const card = folder.cards[id];
+    if (card.videos?.some(entry => entry.url === video.url)) {
+      live.textContent = `${card.name}已經有這支影片`;
+      return;
+    }
+    (card.videos ??= []).push(video);
+    selected = id;
+    addingVideo = false;
+    saveWorkspace();
+    render();
+    live.textContent = `影片已加入${card.name}，共 ${card.videos.length} 支影片`;
+    app.querySelector(`[data-card="${id}"]`).focus({preventScroll:true});
+  }
+  function videoRow(video, index, nodeId, title) {
+    return `<details>
+      <summary ${nodeId === undefined ? '' : `data-video-node="${nodeId}" data-video-index="${index}"`}>${escape(title)}</summary>
+      <div class="video-preview instagram-preview" data-video-source="${escape(video.url)}"></div>
+    </details>`;
+  }
+  function videoList(videos, {nodeId, single = false} = {}) {
+    if (!videos?.length) return '';
+    return `<div class="video-list">${videos.map((video, index) =>
+      videoRow(video, index, nodeId, single ? '播放影片' : videoTitle(video, index))).join('')}</div>`;
+  }
+  function pendingVideoList() {
+    const scheduled = new Set([...folder.plans.values()].flatMap(plan =>
+      plan.items.flatMap(item => item.videoUrls || (item.video ? [item.video.url] : []))));
+    const pending = new Map();
+    folder.cards.forEach((card, id) => card.videos?.forEach((video, index) => {
+      if (!scheduled.has(video.url) && !pending.has(video.url)) {
+        pending.set(video.url, videoRow(video, index, id, card.name + '・' + videoTitle(video, index)));
+      }
+    }));
+    if (!pending.size) return '';
+    return `<details class="saved-video-list" ${pendingOpen ? 'open' : ''}>
+      <summary>待安排影片 · ${pending.size} 支</summary>
+      <div class="video-list">${[...pending.values()].join('')}</div></details>`;
+  }
+  function nodeVideos() {
+    if (selected === null) return '';
+    const card = folder.cards[selected];
+    return `<section class="node-videos" aria-label="${escape(card.name)}的影片">
+      <div class="heading"><div><h3>${escape(card.name)}</h3><p class="sub">${card.videos?.length || 0} 支影片</p></div>
+        <button type="button" data-action="${addingVideo ? 'close-video' : 'add-video'}">${addingVideo ? '取消' : '＋ 新增影片'}</button></div>
+      ${addingVideo ? `<form data-form="video">
+        <label class="field">Instagram 或 YouTube 網址<input name="videoUrl" type="url" required placeholder="貼上影片或 Reel 連結"></label>
+        <p class="sub" role="alert"></p>
+        <button class="primary">加入這個節點</button>
+        <div class="video-preview instagram-preview" data-draft-preview></div>
+      </form>` : `<details class="node-move">
+        <summary>移動節點</summary>
+        <form data-form="move">
+          <label class="field">移到
+            <select name="destination">
+              <optgroup label="主分類">${folder.categories.map((category, index) => `<option value="group:${index}" ${card.parent === undefined && card.category === category ? 'selected' : ''}>${escape(category)}</option>`).join('')}</optgroup>
+              <optgroup label="節點">${folder.cards.map((_, index) => insideBranch(index, selected) ? '' :
+                `<option value="card:${index}" ${card.parent === index ? 'selected' : ''}>${escape(nodePath(index))}</option>`).join('')}</optgroup>
+            </select>
+          </label>
+          <button type="submit">移動</button>
+        </form>
+      </details>`}
+      ${card.videos?.length ? '<p class="sub">點選預覽，或把每支影片分別拖到日期。</p>' : ''}
+      ${videoList(card.videos, {nodeId:selected})}
+    </section>`;
+  }
+  function render() {
+    for (const url of playerUrls) URL.revokeObjectURL(url);
+    playerUrls.clear();
+    app.innerHTML = `<header class="heading hero"><div><h2>${escape(folder.name)}學習 Journey</h2><p class="storage-status" data-storage-status>${escape(storageNotice || '資料儲存在此瀏覽器')}</p></div></header>
+    <div class="goal heading"><div><h3>${Number(month().slice(-2))} 月目標</h3><p>${escape(folder.goals.get(month()) || '設定這個月想進步的技巧')}</p></div><button type="button" data-action="goal">編輯</button></div>
+    <div class="learning-workspace">
+    <section class="map"><div class="heading"><h3>學習地圖</h3><button type="button" data-action="add">＋ 新增節點</button></div>
+      ${learningMap()}
+      <div class="graph-hint"><p class="sub">${selected !== null ? '點下方日期加入排程，或拖到另一個節點重新分類。' : folder.cards.length ? '點節點看影片。拖到分類或節點可移動，拖到日期可排程。' : '點「新增節點」加入第一個練習。'}</p>
+      <p class="sub">${selected !== null ? escape(nodePath(selected)) : folder.relationships.length ? '虛線表示技巧之間的關聯。' : ''}</p>
+      ${selected !== null && selectedRelations() ? `<p class="sub">${selectedRelations()}</p>` : ''}</div>
+      ${nodeVideos()}
+      ${pendingVideoList()}
+    </section>
+    <section class="week-section"><div class="week-header"><button type="button" data-week="-1" aria-label="上一週">‹</button><div class="week-title"><h3>每週排程</h3><span class="sub">${short(0)} – ${short(6)}</span></div><button type="button" data-week="1" aria-label="下一週">›</button></div>
+      <div class="days">${days.map((label, index) => {
+        const items = get(index)?.items || [];
+        return `<div class="date-column" data-drop-day="${index}"><button class="day" type="button" data-day="${index}" aria-label="週${label} ${short(index)}，${items.length} 項" aria-pressed="${day === index && panel === 'day'}"><span class="day-disc"><b>${label}</b><span class="day-number">${date(index).getUTCDate()}</span></span></button>
+          <div class="day-plans">${items.map((item, position) => practiceCard(item, position, index)).join('')}</div>
+          <div class="calendar-chips" data-calendar-date="${key(index)}" data-index="${index}"></div></div>`;
+      }).join('')}</div>
+    </section>
+    <div class="week-tools"><div class="calendar-settings" data-calendar-controls></div>
+      <button type="button" data-action="review">每週回顧</button></div>
+    </div>${panel === 'review' ? '<dialog class="review-dialog" aria-labelledby="review-title"></dialog>' : detail()}`;
+    renderCalendar();
+    for (const thumbnail of app.querySelectorAll('[data-instagram-mini]')) showThumbnail(thumbnail);
+    if (panel === 'review') {
+      renderReviewCard();
+      app.querySelector('.review-dialog').showModal();
+    }
+  }
+  root.querySelector('.journey-tools').addEventListener('click', event => {
+    const device = event.target.closest('[data-device]');
+    if (!device) return;
+    app.dataset.layout = device.dataset.device;
+    app.parentElement.dataset.layout = device.dataset.device;
+    for (const button of root.querySelectorAll('[data-device]')) button.setAttribute('aria-pressed', button === device);
+  });
+  function renderFolders() {
+    folderTabs.innerHTML = folders.map((item, index) => `<button type="button" data-folder="${index}"
+      aria-controls="learning-folder" aria-pressed="${item === folder}">${escape(item.name)}</button>`).join('');
+  }
+  function showDrawer(show) {
+    folderDrawer.hidden = !show;
+    folderToggle.setAttribute('aria-expanded', show);
+  }
+  function closeDrawer(returnFocus) {
+    drawerPinned = false;
+    showDrawer(false);
+    folderForm.hidden = true;
+    addFolderButton.hidden = false;
+    folderForm.reset();
+    folderForm.querySelector('[role=alert]').textContent = '';
+    if (returnFocus) folderToggle.focus({preventScroll:true});
+  }
+  function switchFolder(next) {
+    if (next === folder) return;
+    folder.week = week;
+    folder.day = day;
+    folder = next;
+    week = folder.week;
+    day = folder.day;
+    selected = null;
+    addingVideo = false;
+    panel = 'day';
+    clearTimeout(previewTimer);
+    saveWorkspace();
+    renderFolders();
+    render();
+    updateCalendarWeek();
+    live.textContent = '已切換到' + folder.name + '資料夾';
+  }
+  function validateBackupFolder(imported) {
+    const isText = value => typeof value === 'string';
+    const isCard = index => Number.isInteger(index) && Boolean(imported.cards[index]);
+    if (!isText(imported.name) || !imported.name.trim() || !Array.isArray(imported.categories) ||
+        !imported.categories.length || !imported.categories.every(isText) || !Array.isArray(imported.relationships)) {
+      throw new Error('Invalid folder');
+    }
+    for (const [id, card] of imported.cards.entries()) {
+      if (!isText(card.name) || !imported.categories.includes(card.category)) throw new Error('Invalid card');
+      const visited = new Set([id]);
+      for (let parent = card.parent; parent !== undefined; parent = imported.cards[parent].parent) {
+        if (!isCard(parent) || visited.has(parent) || imported.cards[parent].category !== card.category) throw new Error('Invalid parent');
+        visited.add(parent);
+      }
+    }
+    if (!imported.relationships.every(({from,to,kind}) => isCard(from) && isCard(to) && isText(kind))) {
+      throw new Error('Invalid relationship');
+    }
+    for (const [dateKey, plan] of imported.plans) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !plan.items.every(item => isCard(item.id)) ||
+          !isText(plan.before ?? '') || !isText(plan.after ?? '')) throw new Error('Invalid plan');
+      plan.clips = Object.fromEntries(Object.entries(plan.clips || {}).filter(([stage, clip]) =>
+        ['before','after'].includes(stage) && videoLink(clip?.url)?.provider === 'YouTube')
+        .map(([stage, clip]) => [stage, {url:videoLink(clip.url).url, visibility:clip.visibility, embeddable:clip.embeddable === true}]));
+    }
+    if (![...imported.goals.values(), ...imported.reflections.values()].every(isText)) throw new Error('Invalid note');
+  }
+  root.querySelector('[data-export-workspace]').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([workspaceSnapshot({portable:true})], {type:'application/json'}));
+    link.download = 'learning-journey-backup.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+  root.querySelector('[data-import-workspace]').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    const status = root.querySelector('[data-backup-status]');
+    try {
+      const incoming = readWorkspace(await file.text());
+      incoming.folders.forEach(validateBackupFolder);
+      const previous = [...folders];
+      const lastFolder = folder;
+      if (workspaceValue === null && folders.length === 1 && !savingClip) folders.length = 0;
+      const usedNames = new Set(folders.map(saved => saved.name.toLocaleLowerCase()));
+      for (const imported of incoming.folders) {
+        const name = imported.name;
+        for (let copy = 2; usedNames.has(imported.name.toLocaleLowerCase()); copy++) imported.name = `${name}（${copy}）`;
+        usedNames.add(imported.name.toLocaleLowerCase());
+        folders.push(imported);
+      }
+      folder = incoming.folders[incoming.active] || incoming.folders[0];
+      if (!saveWorkspace()) {
+        folders.splice(0, folders.length, ...previous);
+        folder = lastFolder;
+        status.textContent = '這個瀏覽器目前無法儲存匯入的備份。';
+        return;
+      }
+      week = 0;
+      day = todayIndex;
+      selected = null;
+      addingVideo = false;
+      panel = 'day';
+      clearTimeout(previewTimer);
+      renderFolders();
+      render();
+      updateCalendarWeek();
+      status.textContent = `已匯入 ${incoming.folders.length} 個資料夾。`;
+    } catch {
+      status.textContent = '無法讀取這個備份。請選擇 Journey 匯出的 JSON 檔案。';
+    }
+  });
+  renderFolders();
+  folderRail.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') showDrawer(true);
+  });
+  folderRail.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && !drawerPinned && !folderDrawer.contains(document.activeElement)) closeDrawer(false);
+  });
+  folderRail.addEventListener('focusout', event => {
+    if (!drawerPinned && !folderRail.contains(event.relatedTarget) && !folderRail.matches(':hover')) closeDrawer(false);
+  });
+  folderToggle.addEventListener('click', () => {
+    if (drawerPinned) return closeDrawer(false);
+    drawerPinned = true;
+    showDrawer(true);
+  });
+  folderRail.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !folderDrawer.hidden) closeDrawer(true);
+  });
+  folderTabs.addEventListener('click', event => {
+    const tab = event.target.closest('[data-folder]');
+    if (!tab) return;
+    switchFolder(folders[Number(tab.dataset.folder)]);
+    closeDrawer(true);
+  });
+  addFolderButton.addEventListener('click', () => {
+    drawerPinned = true;
+    folderForm.hidden = false;
+    addFolderButton.hidden = true;
+    folderForm.elements.name.focus();
+  });
+  folderForm.querySelector('[data-cancel-folder]').addEventListener('click', () => {
+    folderForm.reset();
+    folderForm.querySelector('[role=alert]').textContent = '';
+    folderForm.hidden = true;
+    addFolderButton.hidden = false;
+    addFolderButton.focus();
+  });
+  folderForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const name = folderForm.elements.name.value.trim();
+    if (!name || folders.some(item => item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+      folderForm.querySelector('[role=alert]').textContent = '請輸入一個尚未使用的名稱。';
+      return;
+    }
+    const next = makeFolder({name, groups:[['基礎'],['技巧'],['複習']]});
+    folders.push(next);
+    switchFolder(next);
+    closeDrawer(true);
+  });
+  app.addEventListener('click', event => {
+    if (didDrag) {
+      event.preventDefault();
+      return;
+    }
+    const control = event.target.closest('button');
+    if (!control) return;
+    const data = control.dataset;
+    if (data.reviewClose !== undefined) return closeReview();
+    if (data.reviewStep !== undefined) {
+      reviewIndex += Number(data.reviewStep);
+      renderReviewCard();
+      app.querySelector('#review-point-title').focus();
+      return;
+    }
+    if (data.calendarAction) return calendarAction(data);
+    if (data.planAction) return managePractice(data);
+    if (data.openVideo !== undefined) {
+      selected = Number(data.videoNode);
+      addingVideo = false;
+      render();
+      const summary = app.querySelector(`.node-videos summary[data-video-index="${data.videoIndex}"]`);
+      summary.closest('details').open = true;
+      summary.focus();
+      return;
+    }
+    if (data.card !== undefined) {
+      selected = selected === Number(data.card) ? null : Number(data.card);
+      addingVideo = false;
+    } else if (data.day !== undefined) {
+      if (selected !== null) return schedule(selected, Number(data.day));
+      day = Number(data.day);
+      panel = 'day';
+    } else if (data.week !== undefined) {
+      week += Number(data.week);
+    } else if (['add','add-root','add-group'].includes(data.action)) {
+      newNodeParent = data.action === 'add-group' ? 'group:' + data.group :
+        data.action === 'add' && selected !== null ? 'card:' + selected : 'topic';
+      panel = 'add';
+    } else if (data.action === 'review') {
+      panel = 'review';
+      reviewIndex = 0;
+    } else if (data.action === 'add-video' || data.action === 'close-video') {
+      addingVideo = data.action === 'add-video';
+    } else if (data.action) {
+      panel = data.action;
+    } else return;
+    render();
+    if (panel === 'review') return;
+    if (data.week !== undefined) updateCalendarWeek();
+    const selector = Object.keys(data)[0];
+    app.querySelector(`[data-${selector}="${data[selector]}"]`)?.focus({preventScroll:true});
+    if (data.action === 'add-video') {
+      app.querySelector('[name=videoUrl]').focus();
+    } else if (data.action === 'close-video') {
+      app.querySelector('[data-action=add-video]').focus({preventScroll:true});
+    } else if (panel === 'add' || data.action === 'goal') {
+      app.querySelector(`[data-form="${panel}"] input`)?.focus();
+    } else if (data.card !== undefined && selected !== null) {
+      app.querySelector('.node-videos').scrollIntoView({block:'nearest'});
+    }
+  });
+  app.addEventListener('toggle', event => {
+    const row = event.target;
+    const localPlayer = row.querySelector(':scope > [data-local-player]');
+    if (localPlayer && row.isConnected) {
+      if (row.open) showLocalClip(localPlayer);
+      else releasePlayer(localPlayer);
+    }
+    if (row.open && row.isConnected) {
+      const player = row.querySelector(':scope > [data-training-player]');
+      if (player && !player.hasChildNodes()) showPreview(player, videoLink(player.dataset.trainingPlayer));
+    }
+    if (row.matches('.saved-video-list') && row.isConnected) pendingOpen = row.open;
+    if (!row.matches('.video-list details')) return;
+    const preview = row.querySelector('[data-video-source]');
+    showPreview(preview, row.open ? videoLink(preview.dataset.videoSource) : null);
+  }, true);
+  app.addEventListener('cancel', event => {
+    if (!event.target.matches('.review-dialog')) return;
+    event.preventDefault();
+    closeReview();
+  }, true);
+  app.addEventListener('input', event => {
+    if (event.target.name === 'videoUrl') {
+      clearTimeout(previewTimer);
+      const container = app.querySelector('[data-draft-preview]');
+      const video = videoLink(event.target.value.trim());
+      if (container.dataset.loadedUrl !== (video?.url || '')) {
+        showPreview(container, null);
+        previewTimer = setTimeout(() => showPreview(container, video), 350);
+      }
+    }
+    const {note, reflection} = event.target.dataset;
+    if (note) ensure(day)[note] = event.target.value;
+    if (reflection !== undefined) folder.reflections.set(key(0), event.target.value);
+    if (note || reflection !== undefined) saveWorkspace();
+  });
+  app.addEventListener('change', event => {
+    const {item} = event.target.dataset;
+    if (item !== undefined) {
+      ensure(day).items[Number(item)].done = event.target.checked;
+      saveWorkspace();
+    }
+  });
+  app.addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.target;
+    const values = new FormData(form);
+    if (form.dataset.form === 'training-file') return submitTrainingFile(form, values);
+    if (form.dataset.form === 'training-link') {
+      if (savingClip) return;
+      const video = videoLink(values.get('url').trim());
+      if (video?.provider !== 'YouTube') {
+        form.querySelector('[role=alert]').textContent = '請貼上有效的 YouTube 影片連結。';
+        return;
+      }
+      const {stage} = form.dataset;
+      const saved = saveTrainingClip(stage, {url:video.url}, folder, key(day));
+      reportClip(saved ? `${trainingStages[stage]}影片連結已儲存。` :
+        '此瀏覽器目前無法儲存影片連結。');
+      return;
+    }
+    if (form.dataset.form === 'repeat') {
+      const item = weekPractices()[Number(values.get('practice'))];
+      addPractice(item.id, 0, week + 1, item.video);
+      form.innerHTML = '<p role="status">已排到下週一</p>';
+      app.querySelector('.review-card h3').focus();
+      return;
+    }
+    if (form.dataset.form === 'move') {
+      const [type,index] = values.get('destination').split(':');
+      return moveNode(selected, type, Number(index));
+    }
+    if (form.dataset.form === 'video') {
+      const video = videoLink(values.get('videoUrl').trim());
+      const card = folder.cards[selected];
+      const message = form.querySelector('[role=alert]');
+      if (!video) {
+        message.textContent = '請貼上有效的 Instagram 貼文、Reel 或 YouTube 影片網址。';
+        return;
+      }
+      if (card.videos?.some(existing => existing.url === video.url)) {
+        message.textContent = '這支影片已經在這個節點裡。';
+        return;
+      }
+      (card.videos ??= []).push(video);
+      addingVideo = false;
+      saveWorkspace();
+      render();
+      app.querySelector('[data-action=add-video]').focus();
+      live.textContent = `影片已加入${card.name}，共 ${card.videos.length} 支影片`;
+      return;
+    }
+    if (form.dataset.form === 'goal') folder.goals.set(month(), values.get('goal').trim());
+    if (form.dataset.form === 'add') {
+      const name = values.get('name').trim();
+      const [parentType,parentIndex] = values.get('parent').split(':');
+      if (!name || (parentType === 'topic' && folder.categories.includes(name))) {
+        form.querySelector('[role=alert]').textContent = '請填寫名稱。主分類名稱不可重複。';
+        return;
+      }
+      addingVideo = false;
+      if (parentType === 'topic') {
+        folder.categories.push(name);
+        selected = null;
+      } else {
+        const index = Number(parentIndex);
+        const parent = parentType === 'card' ? index : undefined;
+        const category = parent === undefined ? folder.categories[index] : folder.cards[parent].category;
+        folder.cards.push({name, category, parent});
+        selected = folder.cards.length - 1;
+        const related = values.get('related');
+        if (related !== '') folder.relationships.push({from:selected, to:Number(related), kind:'相關練習'});
+      }
+    }
+    saveWorkspace();
+    panel = 'day';
+    render();
+    if (form.dataset.form === 'add') {
+      app.querySelector(selected === null ? '[data-action=add]' : '[data-action=add-video]').focus();
+    }
+  });
+  app.addEventListener('pointerdown', event => {
+    const source = event.target.closest('[data-card], [data-video-index]');
+    if (!source || !event.isPrimary || event.button !== 0) return;
+    const data = source.dataset;
+    const id = Number(data.card ?? data.videoNode);
+    const video = folder.cards[id].videos?.[Number(data.videoIndex)];
+    drag = {id,video,pointer:event.pointerId, x:event.clientX, y:event.clientY};
+    source.setPointerCapture(event.pointerId);
+  });
+  function dropTarget({x,y,id,video}) {
+    const target = document.elementFromPoint(x,y)?.closest('[data-day], [data-drop-day], [data-group], [data-card], [data-drop-card]');
+    if (!target) return null;
+    const nodeId = target.dataset.card ?? target.dataset.dropCard;
+    if (video && (target.dataset.group !== undefined || Number(nodeId) === id)) return null;
+    if (!video && nodeId !== undefined && insideBranch(Number(nodeId), id)) return null;
+    return target;
+  }
+  function highlightTarget() {
+    const target = dropTarget(drag);
+    if (target === drag.target) return;
+    drag.target?.classList.remove('drop');
+    drag.target = target;
+    drag.target?.classList.add('drop');
+  }
+  function createElasticConnection() {
+    const card = folder.cards[drag.id];
+    const group = folder.categories.indexOf(card.category);
+    drag.origin = card.parent === undefined ? app.querySelector(`[data-group="${group}"]`) :
+      app.querySelector(`[data-card="${card.parent}"]`)?.closest('.node');
+    drag.originEdge = app.querySelector(`[data-branch-child="${drag.id}"]`);
+    drag.originEdge?.classList.add('branch-stretching');
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const overlay = document.createElementNS(ns, 'svg');
+    overlay.classList.add('elastic-connection');
+    overlay.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(ns, 'path');
+    overlay.append(path);
+    root.append(overlay);
+    drag.connection = {overlay,path,end:{x:drag.x,y:drag.y},velocity:{x:0,y:0}};
+  }
+  function updateElasticConnection() {
+    const {connection,origin,target,x,y} = drag;
+    const candidate = target?.closest('.graph .node');
+    const anchor = candidate || origin;
+    if (!connection || !anchor) return;
+    const bounds = anchor.getBoundingClientRect();
+    const start = {x:bounds.left + bounds.width / 2,y:bounds.top + bounds.height / 2};
+    const {end,velocity,path,overlay} = connection;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      end.x = x;
+      end.y = y;
+    } else {
+      velocity.x = (velocity.x + (x - end.x) * .24) * .57;
+      velocity.y = (velocity.y + (y - end.y) * .24) * .57;
+      end.x += velocity.x;
+      end.y += velocity.y;
+    }
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const length = Math.hypot(dx, dy);
+    const tension = Math.min(46, length * .23);
+    const bendX = length ? -dy / length * tension : 0;
+    const bendY = length ? dx / length * tension : 0;
+    path.setAttribute('d', `M ${start.x} ${start.y}
+      C ${start.x + dx * .27 + bendX} ${start.y + dy * .27 + bendY},
+      ${start.x + dx * .73 + bendX} ${start.y + dy * .73 + bendY}, ${end.x} ${end.y}`);
+    if (anchor !== connection.anchor) {
+      overlay.style.color = getComputedStyle(anchor).getPropertyValue('--branch') || '#fffaf5';
+      connection.anchor = anchor;
+    }
+  }
+  function scrollDuringDrag() {
+    if (!drag?.ghost) return;
+    const edge = 70;
+    const {y} = drag;
+    const distance = y < edge ? y - edge : Math.max(0, y - (window.innerHeight - edge));
+    if (distance) {
+      const before = window.scrollY;
+      window.scrollBy({top:Math.sign(distance) * Math.min(18, Math.ceil(Math.abs(distance) / 4)), behavior:'instant'});
+      if (window.scrollY !== before) highlightTarget();
+    }
+    if (drag.connection) updateElasticConnection();
+    drag.scrollFrame = requestAnimationFrame(scrollDuringDrag);
+  }
+  app.addEventListener('pointermove', event => {
+    if (!drag || drag.pointer !== event.pointerId) return;
+    if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+    if (!drag.ghost) {
+      const ghost = document.createElement('span');
+      ghost.className = 'ghost';
+      ghost.textContent = practiceTitle(drag);
+      ghost.setAttribute('aria-hidden','true');
+      root.append(ghost);
+      drag.ghost = ghost;
+      if (!drag.video) createElasticConnection();
+      drag.scrollFrame = requestAnimationFrame(scrollDuringDrag);
+    }
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    drag.ghost.style.left = drag.x + 'px';
+    drag.ghost.style.top = drag.y + 'px';
+    highlightTarget();
+  });
+  function endDrag(event) {
+    if (!drag || drag.pointer !== event.pointerId) return;
+    const {id, video, ghost, target, scrollFrame, connection, originEdge} = drag;
+    drag = null;
+    if (!ghost) return;
+    cancelAnimationFrame(scrollFrame);
+    didDrag = true;
+    setTimeout(() => { didDrag = false; }, 0);
+    ghost.remove();
+    connection?.overlay.remove();
+    originEdge?.classList.remove('branch-stretching');
+    target?.classList.remove('drop');
+    if (event.type !== 'pointerup') return;
+    const destination = dropTarget({x:event.clientX, y:event.clientY, id, video})?.dataset;
+    if (!destination) return;
+    const dateIndex = destination.day ?? destination.dropDay;
+    if (dateIndex !== undefined) return schedule(id, Number(dateIndex), week, video);
+    if (video) return attachVideo(Number(destination.card ?? destination.dropCard), video);
+    if (destination.group !== undefined) return moveNode(id, 'group', Number(destination.group));
+    moveNode(id, 'card', Number(destination.card ?? destination.dropCard));
+  }
+  app.addEventListener('pointerup', endDrag);
+  app.addEventListener('pointercancel', endDrag);
+  render();
+})();
+</script>
+</body>
+</html>
