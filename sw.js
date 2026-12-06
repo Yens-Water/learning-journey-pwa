@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = `learning-journey:${scope.pathname}:`;
-const cacheName = `${cachePrefix}1`;
+const cacheName = `${cachePrefix}2`;
 const shell = scope.href;
 const assets = new Set([
   './journey-calendar.mjs', './journey-clips.mjs', './google-calendar-config.json',

@@ -2,8 +2,9 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#302445">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1c2238">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -85,7 +86,7 @@ body::after {
   padding: 8px 2px; width: 31px; min-height: 78px; background: linear-gradient(#f4e4ed,#e4def9);
   color: #453356; writing-mode: vertical-rl; font-weight: 750; letter-spacing: .12em;
 }
-#sports-learning-demo .folder-rail .folder-toggle[aria-expanded="true"] { background: #fff; border-color: #fff; }
+#sports-learning-demo .folder-rail .folder-toggle[aria-expanded="true"] { background: #fff; border-color: #fff; color: #29232f; }
 #sports-learning-demo .folder-drawer {
   --tile:#ffffff20; --ink:#29232f;
   position: absolute; inset-inline-start: 30px; top: 28px; width: min(175px,65vw); max-height: 75vh; overflow: auto;
@@ -126,24 +127,38 @@ body::after {
 #sports-learning-demo button[aria-pressed="true"] { background: var(--mint); }
 #sports-learning-demo .heading, #sports-learning-demo .week-header, #sports-learning-demo .day-item { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 #sports-learning-demo .heading { margin-bottom: 12px; }
-#sports-learning-demo .hero {
-  display: flex; align-items: end; min-height: 150px; padding: 0 3px 12px;
-}
-#sports-learning-demo .hero h2 { overflow-wrap: anywhere; text-shadow: 0 0 14px #fbf4e9bb; }
-#sports-learning-demo .hero .sub { margin-top: 5px; color: #5b4549; }
 #sports-learning-demo .sub { color: var(--sub); font-size: 13px; }
 #sports-learning-demo .goal {
-  background: radial-gradient(ellipse at 89% 109%,#c1c8eb9c,transparent 84%),#f0e1edb8;
-  border: 1px solid var(--line); border-radius: 21px; padding: 12px; overflow-wrap: anywhere;
-  backdrop-filter: blur(13px); box-shadow: var(--glass-edge),0 5px 13px #65567720;
+  display: flex; align-items: center; gap: 10px; min-height: 44px;
 }
+#sports-learning-demo .goal h3 { flex: none; font-size: 14px; }
+#sports-learning-demo .goal p { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#sports-learning-demo .goal button {
+  flex: none; border: 0; background: transparent; box-shadow: none;
+  color: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: .22em;
+}
+#sports-learning-demo .goal-form {
+  --ink:#fff;
+  display: flex; gap: 6px; align-items: end; flex-wrap: wrap; padding-bottom: 8px;
+}
+#sports-learning-demo .goal-form > * { margin: 0; }
+#sports-learning-demo .goal-form .field { flex: 1 1 15rem; min-width: 0; }
 #sports-learning-demo .learning-workspace {
   --tile:#dceff429; --sub:#ebf1f5;
-  color: #fff; margin-top: 14px; border: 1px solid var(--line); border-radius: 26px;
+  color: #fff; border: 1px solid var(--line); border-radius: 26px;
   background: var(--night-surface);
   box-shadow: var(--glass-edge), inset 0 0 20px #e0ebff36, 0 10px 24px #283e532c;
 }
 #sports-learning-demo .map { padding: 12px 12px 10px; }
+#sports-learning-demo .map-heading { margin-bottom: 0; }
+#sports-learning-demo .map-heading h1 {
+  display: flex; align-items: baseline; gap: .35em; min-width: 0;
+  margin: 0; font-size: 20px; line-height: 1.2; white-space: nowrap;
+}
+#sports-learning-demo .map-folder-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#sports-learning-demo .map-title-divider { color: #d9e5f4a8; font-weight: 400; }
+#sports-learning-demo .map-heading button { flex: none; }
+#sports-learning-demo .storage-warning { color: #ffe6c7; font-size: 13px; }
 #sports-learning-demo .graph { position: relative; }
 #sports-learning-demo .graph svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #sports-learning-demo .graph path { fill: none; stroke: var(--branch,#eaf3f8); stroke-width: 1.25; stroke-linecap: round; opacity: .71; }
@@ -422,7 +437,44 @@ body::after {
 #sports-learning-demo .review-card .review-point { font-size: clamp(20px,4.5vw,31px); line-height: 1.45; white-space: pre-wrap; }
 #sports-learning-demo .review-card textarea { min-height: 130px; }
 #sports-learning-demo .review-nav button:disabled { opacity: .45; }
-#sports-learning-demo .storage-status { color: #5b4549; font-size: 13px; }
+
+@media (max-width: 600px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  #sports-learning-demo {
+    --edge-left: max(12px, env(safe-area-inset-left));
+    --edge-right: max(12px, env(safe-area-inset-right));
+    --edge-top: max(12px, calc(env(safe-area-inset-top) + 6px));
+    box-sizing: border-box; min-height: 100dvh;
+    padding: 0 0 max(20px, env(safe-area-inset-bottom));
+  }
+  #sports-learning-demo .journey-tools { display: none; }
+  #sports-learning-demo .folder-shell { position: relative; display: block; max-width: none; }
+  #sports-learning-demo .folder-rail {
+    position: absolute; top: var(--edge-top); left: env(safe-area-inset-left); padding: 0;
+  }
+  #sports-learning-demo .folder-rail .folder-toggle {
+    width: 36px; min-height: 70px; border-radius: 0 12px 12px 0;
+    background: #d9e8ff24; color: #fff;
+  }
+  #sports-learning-demo .folder-drawer { inset-inline-start: 35px; top: 0; max-height: 75dvh; }
+  #sports-learning-demo .journey-app { padding: 0; }
+  #sports-learning-demo .learning-workspace {
+    border-width: 0 0 1px; border-radius: 0;
+    box-shadow: inset 0 1px 14px #e0ebff30, 0 8px 20px #283e5325;
+  }
+  #sports-learning-demo .map,
+  #sports-learning-demo .week-section,
+  #sports-learning-demo .week-tools { padding-inline: var(--edge-left) var(--edge-right); }
+  #sports-learning-demo .map { padding-block-start: var(--edge-top); }
+  #sports-learning-demo .map-heading,
+  #sports-learning-demo .goal { padding-inline-start: 44px; }
+  #sports-learning-demo .map .graph-hint { margin-top: 0; }
+  #sports-learning-demo .week-section { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+  #sports-learning-demo .journey-app > .detail { margin-inline: var(--edge-left) var(--edge-right); }
+  #sports-learning-demo .review-page {
+    padding: max(14px, env(safe-area-inset-top)) var(--edge-right)
+      max(14px, env(safe-area-inset-bottom)) var(--edge-left);
+  }
+}
 #sports-learning-demo [hidden] { display: none; }
 </style>
 <script type="module">
@@ -460,6 +512,7 @@ applyFilmGrain();
   const folderForm = root.querySelector('.folder-form');
   const addFolderButton = root.querySelector('.folder-add');
   const live = root.querySelector('[role=status]');
+  const phoneViewport = window.matchMedia('(max-width: 600px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)');
   const days = ['一','二','三','四','五','六','日'];
   const today = new Date();
   const todayIndex = (today.getDay() + 6) % 7;
@@ -570,7 +623,10 @@ applyFilmGrain();
   }
   function storageStatus(message) {
     storageNotice = message;
-    for (const status of app.querySelectorAll('[data-storage-status], [data-review-save]')) status.textContent = message;
+    for (const status of app.querySelectorAll('[data-storage-status]')) {
+      status.textContent = message;
+      status.hidden = !message;
+    }
   }
   function saveWorkspace() {
     if (!storageWritable) return false;
@@ -582,7 +638,7 @@ applyFilmGrain();
       const snapshot = workspaceSnapshot();
       localStorage.setItem(workspaceKey, snapshot);
       workspaceValue = snapshot;
-      storageStatus('已儲存在此瀏覽器');
+      storageStatus('');
       return true;
     } catch {
       storageStatus('暫時無法儲存。這次的變更仍在此分頁。');
@@ -838,34 +894,41 @@ applyFilmGrain();
   function learningMap() {
     const spots = [];
     const groupSpots = [];
-    const rootSpot = {x:50,y:97};
-    const hubSpots = [{x:18,y:59}, {x:50,y:164}, {x:82,y:59}];
+    const compact = phoneViewport.matches;
+    const rootSpot = {x:50,y:compact ? 73 : 97};
+    const hubSpots = compact ? [{x:18,y:37}, {x:50,y:133}, {x:82,y:37}] :
+      [{x:18,y:59}, {x:50,y:164}, {x:82,y:59}];
     const xPositions = [18, 50, 82];
     const yOffsets = [17, 0, 23];
+    const fanCenter = compact && folder.categories.length === 3 &&
+      folder.cards.every(card => card.category === folder.categories[1]);
     let bandTop = 0;
-    let bandBottom = 201;
+    let bandBottom = hubSpots[1].y + 37;
     folder.categories.forEach((category, group) => {
       const column = group % 3;
       if (group && column === 0) bandTop = bandBottom + 32;
       const anchor = hubSpots[group] ?? {x:xPositions[column], y:bandTop + yOffsets[column]};
       groupSpots.push(anchor);
-      let bottom = anchor.y + 37;
-      const place = (parent, depth) => {
+      const fan = fanCenter && group === 1;
+      const lanes = (fan ? xPositions : [anchor.x]).map(x => ({x, bottom:anchor.y + 37}));
+      const place = (parent, depth, parentLane) => {
+        let sibling = 0;
         folder.cards.forEach((card, id) => {
           if (card.category !== category || card.parent !== parent) return;
+          const lane = parentLane ?? lanes[sibling++ % lanes.length];
           const direction = column === 2 ? -1 : 1;
           const height = 58 + (card.videos?.length || 0) * 65;
           spots[id] = {
-            x: anchor.x + direction * Math.min(depth * 3, 6),
-            y: bottom + height / 2,
+            x: lane.x + (fan ? 0 : direction * Math.min(depth * 3, 6)),
+            y: lane.bottom + height / 2,
             group, depth
           };
-          bottom += height + 18;
-          place(id, depth + 1);
+          lane.bottom += height + 18;
+          place(id, depth + 1, lane);
         });
       };
       place(undefined, 0);
-      bandBottom = Math.max(bandBottom, bottom);
+      bandBottom = Math.max(bandBottom, ...lanes.map(lane => lane.bottom));
     });
     const height = Math.max(128, bandBottom - 5);
     const position = spot => `--x:${spot.x}%;--y:${spot.y}px`;
@@ -889,7 +952,8 @@ applyFilmGrain();
     };
     const branch = (a, b, id) => {
       const direction = b.group % 3 === 2 ? 1 : -1;
-      const rail = groupSpots[b.group].x + direction * (14 - Math.min(b.depth * 2, 5));
+      const rail = fanCenter ? (a.x === b.x ? a.x - 7 : (a.x + b.x) / 2) :
+        groupSpots[b.group].x + direction * (14 - Math.min(b.depth * 2, 5));
       const span = b.y - a.y;
       return `<path data-branch-child="${id}" ${tone(b.group)} vector-effect="non-scaling-stroke"
         d="M ${a.x} ${a.y} C ${rail} ${a.y}, ${rail} ${a.y + span * .16}, ${rail} ${a.y + span * .39}
@@ -919,7 +983,7 @@ applyFilmGrain();
             `<div class="mini-preview" aria-hidden="true"><img src="https://i.ytimg.com/vi/${video.id}/mqdefault.jpg" alt="" loading="lazy"></div>`;
           return `<div class="mini-video">${thumbnail}
             <button class="mini-hit" type="button" data-video-node="${id}" data-video-index="${index}" data-open-video
-              aria-label="播放 ${escape(card.name)}的 ${videoTitle(video, index)}" title="點選預覽，或拖曳這支影片到日期">
+              aria-label="播放 ${escape(card.name)}的 ${videoTitle(video, index)}">
               <span class="mini-grip" aria-hidden="true">⠿</span>
               ${count > 1 ? `<span class="mini-number" aria-hidden="true">${index + 1}</span>` : ''}
             </button>
@@ -1025,11 +1089,6 @@ applyFilmGrain();
         <label class="field">連到相關技巧（選填）<select name="related"><option value="">選擇技巧</option>${folder.cards.map((card, id) => `<option value="${id}">${escape(card.name)}</option>`).join('')}</select></label>
         <button class="primary">加入學習地圖</button> <button type="button" data-action="day">取消</button>
         <p class="sub" role="alert"></p>
-      </form></section>`;
-    if (panel === 'goal') return `<section class="detail"><h3>${month()} 月目標</h3>
-      <form data-form="goal">
-        <label class="field">想在哪種情況用出什麼技巧？<input name="goal" value="${escape(folder.goals.get(month()) || '')}" maxlength="120"></label>
-        <button class="primary">儲存月目標</button> <button type="button" data-action="day">取消</button>
       </form></section>`;
     return `<section class="detail"><h3>${short(day)}（週${days[day]}）練習</h3>
       <div data-calendar-detail></div>
@@ -1186,7 +1245,7 @@ applyFilmGrain();
     cards.push({
       kind:'adjust', title:'下週想調整什麼？',
       content:`<textarea data-reflection rows="5" aria-label="下週想調整什麼？" placeholder="寫下想改變的一件事">${escape(folder.reflections.get(key(0)) || '')}</textarea>
-        <p class="sub" data-review-save role="status"></p>`
+        <p class="sub" data-storage-status role="status" ${storageNotice ? '' : 'hidden'}>${escape(storageNotice)}</p>`
     });
     return cards;
   }
@@ -1311,28 +1370,46 @@ applyFilmGrain();
           <button type="submit">移動</button>
         </form>
       </details>`}
-      ${card.videos?.length ? '<p class="sub">點選預覽，或把每支影片分別拖到日期。</p>' : ''}
       ${videoList(card.videos, {nodeId:selected})}
     </section>`;
+  }
+  function monthGoal() {
+    const title = `${Number(month().slice(-2))} 月目標`;
+    const goal = folder.goals.get(month()) || '';
+    return `<div class="goal">
+      <h3 id="goal-label">${title}</h3>
+      ${panel === 'goal' ? '' : `<p class="sub">${escape(goal)}</p>
+        <button type="button" data-action="goal" aria-label="${goal ? '編輯' : '設定'}${title}">${goal ? '編輯' : '設定目標'}</button>`}
+    </div>${panel === 'goal' ? `<form class="goal-form" data-form="goal" aria-labelledby="goal-label">
+      <label class="field">想在哪種情況用出什麼技巧？<input name="goal" value="${escape(goal)}" maxlength="120"></label>
+      <button class="primary" type="submit">儲存月目標</button>
+      <button type="button" data-action="day" data-close-goal>取消</button>
+    </form>` : ''}`;
   }
   function render() {
     for (const url of playerUrls) URL.revokeObjectURL(url);
     playerUrls.clear();
-    app.innerHTML = `<header class="heading hero"><div><h2>${escape(folder.name)}學習 Journey</h2><p class="storage-status" data-storage-status>${escape(storageNotice || '資料儲存在此瀏覽器')}</p></div></header>
-    <div class="goal heading"><div><h3>${Number(month().slice(-2))} 月目標</h3><p>${escape(folder.goals.get(month()) || '設定這個月想進步的技巧')}</p></div><button type="button" data-action="goal">編輯</button></div>
-    <div class="learning-workspace">
-    <section class="map"><div class="heading"><h3>學習地圖</h3><button type="button" data-action="add">＋ 新增節點</button></div>
+    const relations = selected === null ? '' : selectedRelations();
+    app.innerHTML = `<div class="learning-workspace">
+    <section class="map" aria-labelledby="map-title">
+      <header>
+        <div class="heading map-heading">
+          <h1 id="map-title"><span class="map-folder-name">${escape(folder.name)}</span> <span class="map-title-divider" aria-hidden="true">|</span> <span>學習地圖</span></h1>
+          <button type="button" data-action="add">＋ 新增節點</button>
+        </div>
+        ${monthGoal()}
+        <p class="storage-warning" data-storage-status role="alert" ${storageNotice ? '' : 'hidden'}>${escape(storageNotice)}</p>
+      </header>
       ${learningMap()}
-      <div class="graph-hint"><p class="sub">${selected !== null ? '點下方日期加入排程，或拖到另一個節點重新分類。' : folder.cards.length ? '點節點看影片。拖到分類或節點可移動，拖到日期可排程。' : '點「新增節點」加入第一個練習。'}</p>
-      <p class="sub">${selected !== null ? escape(nodePath(selected)) : folder.relationships.length ? '虛線表示技巧之間的關聯。' : ''}</p>
-      ${selected !== null && selectedRelations() ? `<p class="sub">${selectedRelations()}</p>` : ''}</div>
+      ${selected === null ? '' : `<div class="graph-hint"><p class="sub">${escape(nodePath(selected))}</p>
+        ${relations ? `<p class="sub">${relations}</p>` : ''}</div>`}
       ${nodeVideos()}
       ${pendingVideoList()}
     </section>
     <section class="week-section"><div class="week-header"><button type="button" data-week="-1" aria-label="上一週">‹</button><div class="week-title"><h3>每週排程</h3><span class="sub">${short(0)} – ${short(6)}</span></div><button type="button" data-week="1" aria-label="下一週">›</button></div>
       <div class="days">${days.map((label, index) => {
         const items = get(index)?.items || [];
-        return `<div class="date-column" data-drop-day="${index}"><button class="day" type="button" data-day="${index}" aria-label="週${label} ${short(index)}，${items.length} 項" aria-pressed="${day === index && panel === 'day'}"><span class="day-disc"><b>${label}</b><span class="day-number">${date(index).getUTCDate()}</span></span></button>
+        return `<div class="date-column" data-drop-day="${index}"><button class="day" type="button" data-day="${index}" aria-label="週${label} ${short(index)}，${items.length} 項" aria-pressed="${day === index && ['day','goal'].includes(panel)}"><span class="day-disc"><b>${label}</b><span class="day-number">${date(index).getUTCDate()}</span></span></button>
           <div class="day-plans">${items.map((item, position) => practiceCard(item, position, index)).join('')}</div>
           <div class="calendar-chips" data-calendar-date="${key(index)}" data-index="${index}"></div></div>`;
       }).join('')}</div>
@@ -1353,6 +1430,11 @@ applyFilmGrain();
     app.dataset.layout = device.dataset.device;
     app.parentElement.dataset.layout = device.dataset.device;
     for (const button of root.querySelectorAll('[data-device]')) button.setAttribute('aria-pressed', button === device);
+  });
+  phoneViewport.addEventListener('change', () => {
+    const graph = app.querySelector('.graph');
+    graph.outerHTML = learningMap();
+    for (const thumbnail of app.querySelectorAll('[data-instagram-mini]')) showThumbnail(thumbnail);
   });
   function renderFolders() {
     folderTabs.innerHTML = folders.map((item, index) => `<button type="button" data-folder="${index}"
@@ -1566,6 +1648,8 @@ applyFilmGrain();
       app.querySelector('[name=videoUrl]').focus();
     } else if (data.action === 'close-video') {
       app.querySelector('[data-action=add-video]').focus({preventScroll:true});
+    } else if (data.closeGoal !== undefined) {
+      app.querySelector('[data-action=goal]').focus({preventScroll:true});
     } else if (panel === 'add' || data.action === 'goal') {
       app.querySelector(`[data-form="${panel}"] input`)?.focus();
     } else if (data.card !== undefined && selected !== null) {
@@ -1691,6 +1775,8 @@ applyFilmGrain();
     render();
     if (form.dataset.form === 'add') {
       app.querySelector(selected === null ? '[data-action=add]' : '[data-action=add-video]').focus();
+    } else if (form.dataset.form === 'goal') {
+      app.querySelector('[data-action=goal]').focus({preventScroll:true});
     }
   });
   app.addEventListener('pointerdown', event => {
